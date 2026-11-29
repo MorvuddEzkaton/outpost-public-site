@@ -1,7 +1,6 @@
 (() => {
   'use strict';
 
-  const btn = document.querySelector('.menu-toggle:not([data-nav-toggle])');
   const nav = document.querySelector('.nav');
   const actions = document.querySelector('.nav-actions');
 
@@ -25,20 +24,6 @@
       const href = a.getAttribute('href').split('#')[0].split('/').pop().toLowerCase();
       if (href === current || (current === '' && href === 'index.html')) a.setAttribute('aria-current', 'page');
     });
-
-    const closeMenu = () => {
-      nav.classList.remove('open');
-      if (btn) { btn.setAttribute('aria-expanded','false'); btn.setAttribute('aria-label','Відкрити меню'); btn.textContent='☰'; }
-    };
-    const openMenu = () => {
-      nav.classList.add('open');
-      if (btn) { btn.setAttribute('aria-expanded','true'); btn.setAttribute('aria-label','Закрити меню'); btn.textContent='×'; }
-    };
-    if (btn) btn.addEventListener('click', e => { e.stopPropagation(); nav.classList.contains('open') ? closeMenu() : openMenu(); });
-    nav.addEventListener('click', e => { if (e.target.closest('a')) closeMenu(); });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
-    document.addEventListener('click', e => { if (nav.classList.contains('open') && !nav.contains(e.target) && (!btn || !btn.contains(e.target))) closeMenu(); });
-    window.addEventListener('resize', () => { if (window.innerWidth > 1080) closeMenu(); }, {passive:true});
   }
 
   // All disclosure blocks start closed and visibly advertise that they can be expanded.

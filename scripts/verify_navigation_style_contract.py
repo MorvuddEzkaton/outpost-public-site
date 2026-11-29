@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+from html.parser import HTMLParser
 from pathlib import Path
 import re
 import sys
@@ -17,6 +18,56 @@ NAV_STYLE_RE = re.compile(
     r'<link\b[^>]*href=["\']/assets/outpost-seo-wave2-v02451\.css(?:\?[^"\']*)?["\'][^>]*>',
     re.IGNORECASE,
 )
+
+
+class PublicNavigationParser(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__()
+        self.legacy_script = False
+        self.toggles = 0
+        self.modern_toggles = 0
+        self.modern_navs = 0
+
+    def handle_starttag(self, tag, attrs):
+        data = dict(attrs)
+        if tag == "script":
+            url = urlparse(data.get("src") or "")
+            if url.path == "/assets/site.js" and url.netloc in ("", "outpost.com.ua"):
+                self.legacy_script = True
+        classes = (data.get("class") or "").split()
+        if "menu-toggle" in classes:
+            self.toggles += 1
+            if tag == "button" and "data-nav-toggle" in data:
+                self.modern_toggles += 1
+        if "data-nav" in data and "nav" in classes:
+            self.modern_navs += 1
+
+
+def navigation_owner_errors(html: str) -> list[str]:
+    parser = PublicNavigationParser()
+    parser.feed(html)
+    if not parser.legacy_script:
+        return []
+    if (parser.toggles, parser.modern_toggles, parser.modern_navs) != (1, 1, 1):
+        return ["assets/site.js requires exactly one modern menu button and data-nav container"]
+    return []
+
+
+def test_navigation_owner() -> None:
+    script = '<script src="/assets/site.js?v=1"></script>'
+    button = '<button class="menu-toggle" data-nav-toggle></button>'
+    nav = '<nav class="nav" data-nav></nav>'
+    fixtures = [
+        (script + button + nav, False),
+        (script + '<button class="menu-toggle"></button>' + nav, True),
+        (script + button, True),
+        (script + button + button + nav, True),
+        (button, False),
+    ]
+    for html, invalid in fixtures:
+        if bool(navigation_owner_errors(html)) != invalid:
+            raise AssertionError("navigation owner fixture mismatch")
+    print("  navigation owner: 5 regression fixtures passed")
 
 
 def resolve_source(url: str) -> Path:
@@ -64,6 +115,11 @@ def main() -> int:
                 f"{relative}: uses {NAV_MORE_MARKER} but must include "
                 f"/assets/outpost-seo-wave2-v02451.css exactly once; found {len(matches)}"
             )
+
+    test_navigation_owner()
+    for source in sorted(SITE.rglob("*.html")):
+        for error in navigation_owner_errors(source.read_text(encoding="utf-8")):
+            errors.append(f"{source.relative_to(REPO_ROOT)}: {error}")
 
     if checked == 0:
         errors.append("no sitemap page uses data-nav-more; shared navigation contract unexpectedly absent")

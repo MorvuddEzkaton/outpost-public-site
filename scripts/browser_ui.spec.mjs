@@ -2122,3 +2122,24 @@ test("floating Telegram contact follows readiness on Ukrainian and English pages
     }
   }
 });
+
+
+test("modern navigation owner preserves synchronized mobile state without legacy handlers", async ({page}) => {
+  for (const route of ["/", "/download", "/oblik-tovariv-u-magazyni"]) {
+    await page.setViewportSize({width:390,height:844});
+    await page.goto(origin+route,{waitUntil:"load"});
+    const toggle=page.locator("[data-nav-toggle]");
+    const nav=page.locator("[data-nav]");
+    const state=async open=>{
+      await expect(toggle).toHaveAttribute("aria-expanded",String(open));
+      await expect(nav).toHaveClass(open?/\bopen\b/:/^(?!.*\bopen\b).*$/);
+      expect(await page.evaluate(()=>[document.body.classList.contains("nav-open"),document.documentElement.classList.contains("outpost-nav-lock")])).toEqual([open,open]);
+    };
+    await toggle.click(); await state(true);
+    await toggle.click(); await state(false);
+    await toggle.click(); await state(true);
+    await page.keyboard.press("Escape"); await state(false); await expect(toggle).toBeFocused();
+    await toggle.click(); await state(true);
+    await page.setViewportSize({width:1440,height:900}); await state(false);
+  }
+});
