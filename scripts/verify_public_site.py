@@ -522,7 +522,7 @@ def check_static_privacy_wording(errors: list[str]) -> None:
 def check_retired_hash_copy_ui(errors: list[str]) -> None:
     # The old optional clipboard enhancement has no public HTML trigger.
     # Future copy controls must ship with their own working implementation.
-    trigger = re.compile(r"<[a-z][^>]*\\sdata-(?:copy-hash|toast)(?=\\s|[=>/])", re.IGNORECASE)
+    trigger = re.compile(r"<[a-z][^>]*\sdata-(?:copy-hash|toast)(?=\s|[=>/])", re.IGNORECASE)
     for sample, expected in (
         ('<button data-copy-hash>Copy</button>', True),
         ('<div DATA-TOAST="1"></div>', True),
