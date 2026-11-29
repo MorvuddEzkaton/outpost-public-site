@@ -32,3 +32,9 @@
 
 /* Native fragment jumps must settle immediately before the next action. */
 html[lang="en"]{scroll-behavior:auto}
+
+/* Keep historical full-size gallery originals available on demand. */
+.english-interface .english-interface-more{margin:24px 0 0;max-width:900px}
+.english-interface .english-interface-more>summary{display:list-item;list-style:revert;cursor:pointer;min-height:48px;padding:12px 16px;border:1px solid #b8cde1;border-radius:10px;background:#e4eef9;color:#124f95;font-weight:750}
+.english-interface .english-interface-more>summary::-webkit-details-marker{display:revert}
+.english-interface .english-interface-more .feature-preview{margin-top:20px}

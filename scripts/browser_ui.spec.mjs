@@ -2290,3 +2290,50 @@ test("public contact dialog keeps accessible names, form values and focus across
     expect(calls).toHaveLength(2);
   } finally { await context.close(); }
 });
+
+
+test("English interface defers seven originals until native gallery expansion", async ({browser}) => {
+  test.setTimeout(120000);
+  for (const width of [390,1440]) {
+    for (const javaScriptEnabled of [true,false]) {
+      const context=await browser.newContext({viewport:{width,height:844},javaScriptEnabled});
+      try {
+        const page=await context.newPage();
+        const requested=new Set();
+        page.on("request",r=>{
+          const u=new URL(r.url());
+          if(r.resourceType()==="image"&&u.pathname.startsWith("/assets/screenshots/")) requested.add(u.pathname);
+        });
+        await page.goto(origin+"/en/interface",{waitUntil:"networkidle"});
+        const gallery=page.locator("#interface-gallery");
+        const more=gallery.locator("details.english-interface-more");
+        const summary=more.locator("summary");
+        const images=gallery.locator("figure img");
+        await expect(images).toHaveCount(8);
+        const originals=await images.evaluateAll(els=>els.map(el=>({src:el.getAttribute("src"),href:el.closest("a")?.getAttribute("href")})));
+        expect(originals.every(x=>x.src===x.href)).toBe(true);
+        expect(new Set(originals.map(x=>x.src)).size).toBe(8);
+        await expect(more).not.toHaveAttribute("open","");
+        await expect(summary).toHaveText("More screenshots (7)");
+        await expect(gallery.locator("figure").first()).toBeVisible();
+        for(const {src} of originals.slice(1)) expect(requested.has(src),src+" fetched before expansion").toBe(false);
+        await summary.focus();
+        await page.keyboard.press("Enter");
+        await expect(more).toHaveAttribute("open","");
+        for(let i=0;i<8;i++){
+          const img=images.nth(i);
+          await img.scrollIntoViewIfNeeded();
+          await expect.poll(()=>img.evaluate(el=>el.complete&&el.naturalWidth>0)).toBe(true);
+          await expect(img).toBeVisible();
+        }
+        await expect(gallery.getByRole("link",{name:/Open full-size/})).toHaveCount(8);
+        expect(originals.every(x=>requested.has(x.src))).toBe(true);
+        expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+        await summary.focus();
+        await page.keyboard.press("Space");
+        await expect(more).not.toHaveAttribute("open","");
+        await expect(summary).toBeFocused();
+      } finally {await context.close();}
+    }
+  }
+});
