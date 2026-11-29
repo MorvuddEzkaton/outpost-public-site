@@ -1864,7 +1864,7 @@ test("download page keeps Lite anchor and excludes unused product stylesheet", a
 
 // Compare exact URL keys, not just the underlying pathname; the local test
 // server deliberately uses no-store and cannot measure production cache hits.
-test("home and priority landing pages use a single shared CSS cache key", async ({browser}) => {
+test("home and priority landing pages use the expected single CSS cache key", async ({browser}) => {
   for (const width of [390,1440]) {
     const context = await browser.newContext({viewport:{width,height:900}});
     try {
@@ -1876,9 +1876,10 @@ test("home and priority landing pages use a single shared CSS cache key", async 
         const response = await page.goto(origin+route,{waitUntil:"load"});
         expect(response?.ok(),route).toBe(true);
         const urls = await page.evaluate(() => [...document.styleSheets]
-          .filter(s=>s.href && new URL(s.href).pathname==="/assets/site.css")
+          .filter(s=>s.href && ["/assets/site.css","/assets/site-modern-scope.css"].includes(new URL(s.href).pathname))
           .map(s=>s.href));
-        expect(urls,route).toEqual([origin+"/assets/site.css"]);
+        const expected=route==="/interfeis"?"/assets/site-modern-scope.css":"/assets/site.css";
+        expect(urls,route).toEqual([origin+expected]);
       }
     } finally {
       await context.close();

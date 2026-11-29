@@ -61,7 +61,7 @@ class ResourceParser(HTMLParser):
         elif tag == "link" and data.get("href"):
             rel = {part.lower() for part in data.get("rel", "").split()}
             as_value = data.get("as", "").lower()
-            if "stylesheet" in rel or "icon" in rel or ("preload" in rel and as_value in {"style", "script", "image", "font"}):
+            if rel & {"stylesheet", "icon", "apple-touch-icon", "apple-touch-icon-precomposed"} or ("preload" in rel and as_value in {"style", "script", "image", "font"}):
                 self.resources.append(data["href"])
 
     def _add_srcset(self, value: str) -> None:
@@ -144,6 +144,14 @@ def css_dependencies(css_path: Path, page_path: str) -> list[Path]:
 
 def main() -> int:
     errors: list[str] = []
+    fixture = ResourceParser()
+    fixture.feed('<link rel="apple-touch-icon" href="/apple-touch-icon.png">'
+                 '<link rel="apple-touch-icon-precomposed" href="/legacy.png">'
+                 '<link rel="icon" href="/favicon.png">'
+                 '<link rel="stylesheet" href="/style.css">'
+                 '<link rel="canonical" href="https://outpost.com.ua/">')
+    if fixture.resources != ["/apple-touch-icon.png", "/legacy.png", "/favicon.png", "/style.css"]:
+        raise RuntimeError("resource parser link relation contract failed")
     paths = sitemap_paths()
     largest_by_kind: dict[str, tuple[int, Path]] = {}
     worst_page = (0, "")
