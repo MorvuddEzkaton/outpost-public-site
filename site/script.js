@@ -238,11 +238,13 @@
 
   const showPhoneDialog = () => {
     const dialog = ensurePhoneDialog();
-    if (typeof dialog.showModal === "function") dialog.showModal();
-    else dialog.setAttribute("open", "");
+    if (!dialog.open) dialog.showModal();
   };
 
   document.addEventListener("click", (event) => {
+    if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
+        event.altKey || event.shiftKey || typeof HTMLDialogElement === "undefined" ||
+        typeof HTMLDialogElement.prototype.showModal !== "function") return;
     const target = event.target instanceof Element ? event.target.closest('a[href^="tel:" i]') : null;
     if (!isPhoneDialogTrigger(target)) return;
     event.preventDefault();
