@@ -2063,11 +2063,16 @@ test("shared screenshot galleries preserve focus and distinguish horizontal swip
     await prev.focus(); await prev.press("Enter"); await prev.press("Enter"); await prev.press("Enter");
     await expect(counter).toHaveText("Крок 1 із 5"); await expect(prev).toBeDisabled(); await expect(gallery).toBeFocused();
     await gesture(120,0); await expect(counter).toHaveText("Крок 1 із 5");
-    await page.goto(origin+"/modules",{waitUntil:"load"});
-    const dots=page.locator(".feature-tour .live-shot-carousel .live-shot-dots").first();
-    if(await dots.count()){
-      const second=dots.locator("button").nth(1);
-      await second.click(); await expect(second).toHaveAttribute("aria-current","step");
-    }
+    // Exercise the supported non-single-stage layout with the same real HTML.
+    // This is a local test fixture, not a change to published markup.
+    await page.route(origin+"/oblik-tovariv-u-magazyni",route=>route.fulfill({
+      status:200,contentType:"text/html; charset=utf-8",
+      body:fs.readFileSync(path.join(siteRoot,"oblik-tovariv-u-magazyni.html"),"utf8").replace('class="feature-tour single-shot-slider" id="inventory-tour"','class="feature-tour" id="inventory-tour"')
+    }));
+    await page.reload({waitUntil:"load"});
+    const dots=page.locator("#inventory-tour .live-shot-dots");
+    await expect(dots.locator("button")).toHaveCount(5);
+    const second=dots.locator("button").nth(1);
+    await second.click(); await expect(second).toHaveAttribute("aria-current","step");
   } finally { await context.close(); }
 });

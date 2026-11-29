@@ -78,8 +78,7 @@
       const img = link?.querySelector("img");
       return {url: link?.getAttribute("href") || img?.src || "",
         alt: img?.getAttribute("alt") || "Скріншот OutPOSt",
-        title: slide.querySelector("h3,h4")?.textContent || "Скріншот OutPOSt",
-        slide};
+        title: slide.querySelector("h3,h4")?.textContent || "Скріншот OutPOSt"};
     });
     const wrapper = document.createElement("div");
     wrapper.className = "live-shot-carousel";
@@ -99,9 +98,12 @@
     const next = makeButton("Наступний крок", "live-shot-next", "→");
     actions.append(prev, counter, next);
     const isSingleStage = !!track.closest(".debt-single-slider, .single-shot-slider");
-    const dots = document.createElement("div"); dots.className = "live-shot-dots";
-    dots.setAttribute("role", "group"); dots.setAttribute("aria-label", "Вибір кроку");
-    const buttons = !isSingleStage && slides.length > 1 ? slides.map((slide, i) => {
+    const dots = !isSingleStage && slides.length > 1 ? document.createElement("div") : null;
+    if (dots) {
+      dots.className = "live-shot-dots";
+      dots.setAttribute("role", "group"); dots.setAttribute("aria-label", "Вибір кроку");
+    }
+    const buttons = dots ? slides.map((slide, i) => {
       const b = makeButton("Крок " + (i + 1) + ": " + records[i].title,
         "live-shot-dot", String(i + 1));
       b.addEventListener("click", () => show(i));
@@ -142,11 +144,12 @@
         wrapper.focus({preventScroll:true});
       }
     }
-    prev.addEventListener("click", () => show(Math.max(0, current - 1)));
-    next.addEventListener("click", () => show(Math.min(slides.length - 1, current + 1)));
+    const step = delta => show(Math.max(0, Math.min(slides.length - 1, current + delta)));
+    prev.addEventListener("click", () => step(-1));
+    next.addEventListener("click", () => step(1));
     wrapper.addEventListener("keydown", e => {
       if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && !e.target.closest("a")) {
-        e.preventDefault(); show(Math.min(slides.length - 1, Math.max(0, current + (e.key === "ArrowLeft" ? -1 : 1))));
+        e.preventDefault(); step(e.key === "ArrowLeft" ? -1 : 1);
       }
     });
     track.addEventListener("touchstart", e => {
@@ -158,7 +161,7 @@
       if (!start || e.touches.length || e.changedTouches.length !== 1) return;
       const end = e.changedTouches[0], dx = end.clientX - start.clientX, dy = end.clientY - start.clientY;
       if (start.identifier === end.identifier && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) {
-        show(Math.min(slides.length - 1, Math.max(0, current + (dx < 0 ? 1 : -1))));
+        step(dx < 0 ? 1 : -1);
       }
     }, {passive:true});
     slides.forEach((slide, i) => {
