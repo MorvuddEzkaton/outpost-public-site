@@ -4,7 +4,6 @@
   "use strict";
   const tracks = [...document.querySelectorAll(".feature-tour .debt-story-sequence, .feature-tour .tour-shots")];
   if (!tracks.length) return;
-  const originalTracks = new WeakMap();
   let modal, bigImage, modalTitle, modalCount, modalPrev, modalNext, modalClose;
   let active = null;
   const mod = (n, len) => (n % len + len) % len;
@@ -82,7 +81,6 @@
         title: slide.querySelector("h3,h4")?.textContent || "Скріншот OutPOSt",
         slide};
     });
-    // Carousel behavior is applied only after the controls have been prepared.
     const wrapper = document.createElement("div");
     wrapper.className = "live-shot-carousel";
     wrapper.tabIndex = 0;
@@ -100,20 +98,18 @@
     counter.setAttribute("role", "status"); counter.setAttribute("aria-live", "polite");
     const next = makeButton("Наступний крок", "live-shot-next", "→");
     actions.append(prev, counter, next);
+    const isSingleStage = !!track.closest(".debt-single-slider, .single-shot-slider");
     const dots = document.createElement("div"); dots.className = "live-shot-dots";
     dots.setAttribute("role", "group"); dots.setAttribute("aria-label", "Вибір кроку");
-    const buttons = slides.map((slide, i) => {
+    const buttons = !isSingleStage && slides.length > 1 ? slides.map((slide, i) => {
       const b = makeButton("Крок " + (i + 1) + ": " + records[i].title,
         "live-shot-dot", String(i + 1));
       b.addEventListener("click", () => show(i));
       dots.append(b); return b;
-    });
+    }) : [];
     track.parentNode.insertBefore(wrapper, track);
     wrapper.append(track);
-    const isSingleStage = !!track.closest(".debt-single-slider, .single-shot-slider");
     if (isSingleStage) {
-      // One continuous 7-step walkthrough: overlay arrows on the image itself,
-      // with a compact counter below. Other feature tours retain regular controls.
       actions.removeChild(counter);
       track.append(actions);
       wrapper.append(counter);
@@ -122,8 +118,10 @@
       wrapper.append(actions, dots);
     }
     let current = 0;
-    let xStart = null;
+    let touchStart = null;
     function show(index) {
+      const focused = document.activeElement;
+      const previous = current;
       current = mod(index, slides.length);
       slides.forEach((slide, i) => {
         const shown = i === current;
@@ -139,6 +137,10 @@
         });
         prev.disabled = current === 0; next.disabled = current === slides.length - 1;
       }
+      if ((previous !== current && slides[previous].contains(focused)) ||
+          (focused === prev && prev.disabled) || (focused === next && next.disabled)) {
+        wrapper.focus({preventScroll:true});
+      }
     }
     prev.addEventListener("click", () => show(Math.max(0, current - 1)));
     next.addEventListener("click", () => show(Math.min(slides.length - 1, current + 1)));
@@ -147,11 +149,17 @@
         e.preventDefault(); show(Math.min(slides.length - 1, Math.max(0, current + (e.key === "ArrowLeft" ? -1 : 1))));
       }
     });
-    track.addEventListener("touchstart", e => { if (e.touches.length === 1) xStart = e.touches[0].clientX; }, {passive:true});
+    track.addEventListener("touchstart", e => {
+      touchStart = e.touches.length === 1 ? e.touches[0] : null;
+    }, {passive:true});
+    track.addEventListener("touchcancel", () => { touchStart = null; }, {passive:true});
     track.addEventListener("touchend", e => {
-      if (xStart === null || e.changedTouches.length !== 1) return;
-      const delta = e.changedTouches[0].clientX - xStart; xStart = null;
-      if (Math.abs(delta) > 60) show(Math.min(slides.length - 1, Math.max(0, current + (delta < 0 ? 1 : -1))));
+      const start = touchStart; touchStart = null;
+      if (!start || e.touches.length || e.changedTouches.length !== 1) return;
+      const end = e.changedTouches[0], dx = end.clientX - start.clientX, dy = end.clientY - start.clientY;
+      if (start.identifier === end.identifier && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) {
+        show(Math.min(slides.length - 1, Math.max(0, current + (dx < 0 ? 1 : -1))));
+      }
     }, {passive:true});
     slides.forEach((slide, i) => {
       slide.querySelectorAll('a[href$=".webp"], a[href$=".png"], a[href$=".jpg"]').forEach(link => {
@@ -177,6 +185,5 @@
       if (tallest > 0) track.style.setProperty("--live-shot-stage-height", tallest + "px");
     }
     show(0);
-    originalTracks.set(track, {show});
   });
 })();
