@@ -2224,3 +2224,69 @@ test("visual tour lightbox rejects cancelled, vertical and multi-touch swipes", 
     await expect(first).toBeFocused();
   } finally { await context.close(); }
 });
+
+
+test("public contact dialog keeps accessible names, form values and focus across results", async ({browser}) => {
+  const context = await browser.newContext({viewport:{width:390,height:844}});
+  try {
+    const page = await context.newPage();
+    const calls = [];
+    await page.route(origin+"/api/public-question", async route => {
+      calls.push(route.request().postDataJSON());
+      await route.fulfill({status:calls.length===1?400:200,contentType:"application/json",
+        body:JSON.stringify(calls.length===1?{ok:false,error:"Тестова помилка"}:{ok:true})});
+    });
+    await page.goto(origin+"/support",{waitUntil:"load"});
+    const opener = page.locator('main a[data-outpost-open-question]').first();
+    await expect(opener).toHaveAttribute("href",/^mailto:/);
+    await opener.click();
+    const dialog=page.locator("#outpost-public-question-dialog");
+    await expect(dialog).toHaveAccessibleName("Написати в OutPOSt");
+    const name=dialog.locator('[name="name"]');
+    const email=dialog.locator('[name="email"]');
+    const subject=dialog.locator('[name="subject"]');
+    const message=dialog.locator('[name="message"]');
+    const submit=dialog.locator(".outpost-question-submit");
+    await expect(name).toBeFocused();
+    await submit.click();
+    expect(calls).toHaveLength(0);
+    await name.fill("Local test");
+    await email.fill("test@example.invalid");
+    await subject.fill("Local test only");
+    await message.fill("Synthetic browser fixture");
+    await submit.click();
+    await expect(dialog.getByRole("status")).toHaveText("Тестова помилка");
+    await expect(dialog).toHaveAccessibleName("Написати в OutPOSt");
+    await expect(message).toHaveValue("Synthetic browser fixture");
+    await expect(submit).toBeEnabled();
+    await submit.click();
+    await expect(dialog).toHaveAccessibleName("Повідомлення надіслано");
+    await expect(dialog.locator(".outpost-question-done")).toBeFocused();
+    expect(calls).toHaveLength(2);
+    expect(calls[1]).toEqual(calls[0]);
+    await dialog.locator(".outpost-question-done").click();
+    await expect(dialog).not.toBeVisible();
+    await expect(opener).toBeFocused();
+    await opener.click();
+    await expect(dialog).toHaveAccessibleName("Написати в OutPOSt");
+    await expect(name).toBeFocused();
+    await expect(name).toHaveValue("");
+    await expect(dialog.locator(".outpost-question-success")).not.toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(opener).toBeFocused();
+    // Capture only; suppress the native mailto action in this offline fixture.
+    await page.evaluate(() => {
+      HTMLDialogElement.prototype.showModal=undefined;
+      window.addEventListener("click", e => {
+        if(e.target.closest?.("[data-outpost-open-question]")) {
+          document.body.dataset.questionFallbackPrevented=String(e.defaultPrevented);
+          e.preventDefault();
+        }
+      },{once:true});
+    });
+    await opener.click();
+    await expect(page.locator("body")).toHaveAttribute("data-question-fallback-prevented","false");
+    await expect(dialog).not.toBeVisible();
+    expect(calls).toHaveLength(2);
+  } finally { await context.close(); }
+});
