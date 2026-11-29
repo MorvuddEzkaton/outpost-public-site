@@ -8,6 +8,7 @@ MODULE = SITE / "_telegram-support.js"
 FAQ = SITE / "_telegram-faq.js"
 WORKER = SITE / "_worker.js"
 SCRIPT = SITE / "script.js"
+LEGACY_SCRIPT = SITE / "assets" / "site.js"
 STYLES = SITE / "styles.css"
 WORKFLOW = ROOT / ".github" / "workflows" / "public-site-smoke.yml"
 DOCS = ROOT / "docs" / "TELEGRAM-SUPPORT.md"
@@ -17,7 +18,7 @@ PILOT = SITE / "_telegram-pilot-credentials.js"
 
 errors = []
 
-for path in (MODULE, FAQ, WORKER, SCRIPT, STYLES, WORKFLOW, DOCS, JOURNAL, SCHEDULER, PILOT):
+for path in (MODULE, FAQ, WORKER, SCRIPT, LEGACY_SCRIPT, STYLES, WORKFLOW, DOCS, JOURNAL, SCHEDULER, PILOT):
     if not path.exists():
         errors.append(f"missing required file: {path.relative_to(ROOT)}")
 
@@ -31,6 +32,7 @@ module = MODULE.read_text(encoding="utf-8")
 faq = FAQ.read_text(encoding="utf-8")
 worker = WORKER.read_text(encoding="utf-8")
 script = SCRIPT.read_text(encoding="utf-8")
+legacy_script = LEGACY_SCRIPT.read_text(encoding="utf-8")
 styles = STYLES.read_text(encoding="utf-8")
 workflow = WORKFLOW.read_text(encoding="utf-8")
 docs = DOCS.read_text(encoding="utf-8")
@@ -144,6 +146,8 @@ if 'fetch("/api/telegram/health"' not in script:
     errors.append("Telegram contact button must be gated by runtime readiness")
 if 'rel = "noopener"' not in script and 'rel="noopener"' not in script:
     errors.append("Telegram external link must use noopener")
+if any(marker in legacy_script for marker in ("telegramContact", "data-telegram-contact", "telegram-contact")):
+    errors.append("legacy public script must not bypass shared Telegram widget readiness")
 if '.telegram-contact' not in styles:
     errors.append("Telegram contact UI styles missing")
 
