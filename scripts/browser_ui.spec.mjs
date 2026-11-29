@@ -1716,12 +1716,13 @@ test("legacy CSS candidate rules preserve interface and modules rendered styles"
               if(mismatches.length>=10)break;
             }
           }
-          return {removed,cssomBytes,elements:elements.length,mismatches,overflow:document.documentElement.scrollWidth-innerWidth};
+          const overflowing=elements.filter(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.right>innerWidth+2;}).slice(0,12).map(el=>({tag:el.tagName,className:el.getAttribute("class"),right:Math.round(el.getBoundingClientRect().right)}));
+          return {removed,cssomBytes,elements:elements.length,mismatches,overflow:document.documentElement.scrollWidth-innerWidth,overflowing};
         });
         expect(result.removed).toBeGreaterThan(0);
         expect(result.mismatches,route+" "+width+" "+scenario).toEqual([]);
-        expect(result.overflow).toBeLessThanOrEqual(2);
         console.log("LEGACY_CSS_PARITY "+JSON.stringify({route,width,scenario,...result}));
+        expect(result.overflow,route+" "+width+" "+scenario+" "+JSON.stringify(result.overflowing)).toBeLessThanOrEqual(2);
       }
     }
     await context.close();
@@ -2010,7 +2011,10 @@ test("interface scoped stylesheet preserves no-JS image access",async ({browser}
       await page.goto(origin+"/interfeis",{waitUntil:"load"});
       await expect(page.locator('link[rel="stylesheet"][href="/assets/site-modern-scope.css"]')).toHaveCount(1);
       await expect(page.locator('link[rel="stylesheet"][href="/assets/site.css"]')).toHaveCount(0);
-      expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
+      const layout=await page.evaluate(()=>({overflow:document.documentElement.scrollWidth-innerWidth,offenders:[...document.querySelectorAll("body *")].filter(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.right>innerWidth+2;}).slice(0,12).map(el=>({tag:el.tagName,className:el.getAttribute("class"),right:Math.round(el.getBoundingClientRect().right)}))}));
+      expect(layout.overflow,`${width}px ${JSON.stringify(layout.offenders)}`).toBeLessThanOrEqual(2);
+      const footer=page.locator(".tour-footer nav a");
+      for(const item of await footer.all()) {await expect(item).toBeVisible();expect(await item.evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1})).toBe(true);}
       const link=page.locator("a[data-tour-gallery]").first();
       const href=await link.getAttribute("href");
       expect(href).toMatch(/^\/assets\/screenshots\//);

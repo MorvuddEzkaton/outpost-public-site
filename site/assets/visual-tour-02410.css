@@ -149,3 +149,6 @@ html.tour-dialog-open{overflow:hidden}
   .tour-lightbox-figure img{max-height:54dvh}
   .tour-lightbox-thumb img{height:40px}
 }
+
+/* Keep all footer links and long words reachable at narrow widths. */
+@media(max-width:360px){.tour-footer nav{flex-wrap:wrap;gap:10px 16px;max-width:100%}.tour-shell{overflow-wrap:anywhere}.tour-footer>div>*{min-width:0}.tour-themes>a,.tour-integration-grid a{white-space:normal}}
