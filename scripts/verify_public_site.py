@@ -519,6 +519,27 @@ def check_static_privacy_wording(errors: list[str]) -> None:
         errors.append("site/script.js: retired privacy wording rewrite returned")
 
 
+def check_retired_hash_copy_ui(errors: list[str]) -> None:
+    # The old optional clipboard enhancement has no public HTML trigger.
+    # Future copy controls must ship with their own working implementation.
+    trigger = re.compile(r"<[a-z][^>]*\\sdata-(?:copy-hash|toast)(?=\\s|[=>/])", re.IGNORECASE)
+    for sample, expected in (
+        ('<button data-copy-hash>Copy</button>', True),
+        ('<div DATA-TOAST="1"></div>', True),
+        ('<code id="setup-hash">abc</code>', False),
+        ('<button data-copy-hash-other="1">Copy</button>', False),
+    ):
+        if bool(trigger.search(sample)) != expected:
+            errors.append("retired hash copy UI regression fixture failed")
+    for path in public_html_paths(SITE):
+        if trigger.search(read_text(path)):
+            errors.append(f"site/{path.relative_to(SITE).as_posix()}: retired clipboard UI trigger returned")
+    source = read_text(SITE / "script.js")
+    if any(marker in source for marker in ("[data-copy-hash]", "[data-toast]", "copyButtons.forEach")):
+        errors.append("site/script.js: retired clipboard UI returned")
+    # The actual published checksum and release-integrity checks are unchanged.
+
+
 def check_fop_static_accounting_content(errors: list[str]) -> None:
     # The former runtime rewrite targeted markup that no longer exists.
     # Require the already-published information in main, without JavaScript.
@@ -1049,6 +1070,7 @@ def main() -> int:
     check_script_contract(errors)
     check_fop_static_accounting_content(errors)
     check_static_privacy_wording(errors)
+    check_retired_hash_copy_ui(errors)
     check_seo_intent_separation(errors)
     check_demo_runtime_cache(errors)
     check_demo_dialog_contract(errors)
