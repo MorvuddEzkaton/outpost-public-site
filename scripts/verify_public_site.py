@@ -77,8 +77,6 @@ SCRIPT_MARKERS = [
     "1 ліцензія = 1 робочий ПК.",
     "Скільки комп’ютерів покриває одна ліцензія?",
     "Чи входить OutPOSt Бухгалтерія у вартість програми?",
-    'if (location.pathname !== "/programa-dlya-fop") return;',
-    "OutPOSt уже закриває операційну роботу магазину.",
     "Без рекламного відстеження",
 ]
 
@@ -494,6 +492,31 @@ def check_script_contract(errors: list[str]) -> None:
     for marker in SCRIPT_MARKERS:
         if marker not in text:
             errors.append(f"site/script.js: expected public-site marker missing: {marker}")
+
+
+def check_fop_static_accounting_content(errors: list[str]) -> None:
+    # The former runtime rewrite targeted markup that no longer exists.
+    # Require the already-published information in main, without JavaScript.
+    source = SITE / "programa-dlya-fop.html"
+    if not source.is_file():
+        errors.append("site/programa-dlya-fop.html: missing accounting context")
+        return
+    html = read_text(source)
+    match = re.search(r"<main\b[^>]*>([\s\S]*?)</main>", html, re.IGNORECASE)
+    main = match.group(1) if match else ""
+    for marker in (
+        "OutPOSt Бухгалтерія входить до основного пакета без окремої ліцензії на модуль.",
+        "Windows-інсталятор доступний для завантаження та пройшов приймальні перевірки.",
+        "Authenticode-підпису ще немає, а польове впровадження й регламентовані сценарії оцінюються окремо.",
+        'href="/buhgalterska-programa-dlya-fop"',
+    ):
+        if marker not in main:
+            errors.append(f"site/programa-dlya-fop.html: missing static accounting context: {marker}")
+    if "OutPOSt відповідає за операційну роботу магазину; бухгалтерський і податковий облік залишається у ваших профільних сервісах." in main:
+        errors.append("site/programa-dlya-fop.html: obsolete pre-accounting wording returned")
+    script = read_text(SITE / "script.js")
+    if "ensureFopAccountingPositioning" in script or "data-outpost-fop-accounting-note" in script:
+        errors.append("site/script.js: retired FOP content rewrite returned")
 
 
 def check_seo_intent_separation(errors: list[str]) -> None:
@@ -999,6 +1022,7 @@ def main() -> int:
     check_homepage_semantics(errors)
     check_cabinet_boundary(errors)
     check_script_contract(errors)
+    check_fop_static_accounting_content(errors)
     check_seo_intent_separation(errors)
     check_demo_runtime_cache(errors)
     check_demo_dialog_contract(errors)

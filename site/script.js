@@ -179,18 +179,6 @@
     });
   };
 
-  const ensureFopAccountingPositioning = () => {
-    if (location.pathname !== "/programa-dlya-fop") return;
-
-    const outdated = "OutPOSt відповідає за операційну роботу магазину; бухгалтерський і податковий облік залишається у ваших профільних сервісах.";
-    document.querySelectorAll(".seo-check-list li").forEach((item) => {
-      if (item.textContent?.trim() !== outdated) return;
-      item.dataset.outpostFopAccountingNote = "1";
-      item.innerHTML = 'OutPOSt уже закриває операційну роботу магазину. <a href="/buhgalteriya">OutPOSt Бухгалтерія</a> входить до основного пакета без окремої ліцензії та доступна як окрема Windows-програма. Windows-перевірки пройдено; інсталятор поки не має цифрового підпису.';
-    });
-  };
-
-
   const ensureTelegramContact = async () => {
     const href = "https://t.me/OutPOStUA_bot?start=site";
     let ready = false;
@@ -303,7 +291,6 @@
   ensureEcosystemLinks();
   ensureLicenseTerms();
   ensureCommercialFaq();
-  ensureFopAccountingPositioning();
   void ensureTelegramContact();
   ensurePrivacyWording();
   updateHeader();

@@ -2143,3 +2143,25 @@ test("modern navigation owner preserves synchronized mobile state without legacy
     await page.setViewportSize({width:1440,height:900}); await state(false);
   }
 });
+
+
+test("FOP accounting context and specialist link are present with and without JavaScript", async ({browser}) => {
+  const snapshots=[];
+  for (const javaScriptEnabled of [false,true]) {
+    const context=await browser.newContext({javaScriptEnabled,viewport:{width:390,height:844}});
+    try {
+      const page=await context.newPage();
+      await page.goto(origin+"/programa-dlya-fop",{waitUntil:"load"});
+      const card=page.locator("main .scenario-card").filter({has:page.getByRole("heading",{name:"Бухгалтерія",exact:true})});
+      await expect(card).toHaveCount(1);
+      await expect(card).toContainText("OutPOSt Бухгалтерія входить до основного пакета без окремої ліцензії на модуль.");
+      await expect(card).toContainText("Windows-інсталятор доступний для завантаження та пройшов приймальні перевірки.");
+      await expect(card).toContainText("Authenticode-підпису ще немає");
+      const specialist=page.locator('main a[href="/buhgalterska-programa-dlya-fop"]');
+      await expect(specialist).toHaveCount(1);
+      await expect(page.locator("[data-outpost-fop-accounting-note]")).toHaveCount(0);
+      snapshots.push({card:await card.innerText(),link:await specialist.innerText(),href:await specialist.getAttribute("href")});
+    } finally {await context.close();}
+  }
+  expect(snapshots[1]).toEqual(snapshots[0]);
+});
