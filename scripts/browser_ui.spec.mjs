@@ -2321,3 +2321,38 @@ test("English homepage uses Ukrainian production design components and responsiv
     }finally{await context.close();}
   }
 });
+
+
+test("English pages share the Ukrainian navigation and footer, with real download and feature components", async ({browser})=>{
+  test.setTimeout(120000);
+  const routes=["/en","/en/lite","/en/download","/en/support","/en/features","/en/license","/en/interface","/en/inventory","/en/purchasing","/en/offline"];
+  for(const width of [390,1440]){
+    const context=await browser.newContext({viewport:{width,height:900}});
+    try{
+      const page=await context.newPage();
+      for(const route of routes){
+        await page.goto(origin+route,{waitUntil:"load"});
+        await expect(page.locator("header.topbar .nav-shell")).toBeVisible();
+        await expect(page.locator("footer.footer .footer-grid-real")).toBeVisible();
+        await expect(page.locator("header [data-site-language='en']")).toHaveAttribute("aria-current","true");
+        await expect(page.locator("footer a[href='/en/support']")).toHaveCount(1);
+        await expect(page.locator("footer a[href='/en/license']")).toHaveCount(1);
+        expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth),route+" "+width).toBeLessThanOrEqual(1);
+        if(width===390){
+          const toggle=page.locator("[data-nav-toggle]");
+          await toggle.click();
+          await expect(toggle).toHaveAttribute("aria-expanded","true");
+          await expect(page.locator("[data-nav] .mobile-download")).toBeVisible();
+          await page.keyboard.press("Escape");
+          await expect(toggle).toBeFocused();
+        }
+      }
+      await page.goto(origin+"/en/download");
+      await expect(page.locator("main .service-hero")).toBeVisible();
+      await expect(page.locator("#download-editions .download-triple .download-card-new")).toHaveCount(3);
+      await page.goto(origin+"/en/features");
+      await expect(page.locator("main .page-hero-features .feature-hero-device")).toBeVisible();
+      await expect(page.locator("#feature-topics nav a")).toHaveCount(10);
+    }finally{await context.close();}
+  }
+});

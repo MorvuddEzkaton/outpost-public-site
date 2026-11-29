@@ -39,3 +39,16 @@ html[lang="en"]{scroll-behavior:auto}
 .english-home .english-hero-links a{color:#b6ddff;text-decoration:underline}
 .english-home .dense-section .lite-intro h2{font-size:clamp(26px,3vw,40px);line-height:1.2;letter-spacing:-.025em}
 @media(max-width:600px){.english-home .english-editions-grid{grid-template-columns:1fr}}
+
+/* Shared English pages use the Ukrainian production navigation and footer. */
+.english-lite .english-rail-title{font-size:16px;margin:12px 0;line-height:1.35}
+.english-lite .content-rail nav.shell{padding-block:0}
+.english-features .feature-hero-device .feature-preview{margin:0;max-width:none}
+.english-features .feature-hero-device .feature-preview figcaption{padding:8px 12px;background:#fff}
+.english-lite .dense-section .english-editorial-copy{max-width:850px}
+.english-lite .dense-section .lite-intro>h2{font-size:clamp(26px,3vw,40px);line-height:1.2;letter-spacing:-.025em}
+.english-download .download-triple .download-card-new{grid-template-rows:auto auto minmax(68px,auto) auto auto auto auto}
+.english-download .download-triple .download-facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+.english-download .download-card-actions{grid-template-rows:none}
+.english-download .download-card-actions>.btn{white-space:normal;height:auto}
+.english-download .download-card-new h2{overflow-wrap:anywhere}
