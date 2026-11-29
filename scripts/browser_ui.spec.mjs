@@ -2290,3 +2290,34 @@ test("public contact dialog keeps accessible names, form values and focus across
     expect(calls).toHaveLength(2);
   } finally { await context.close(); }
 });
+
+
+test("English homepage uses Ukrainian production design components and responsive hero assets", async ({browser}) => {
+  for(const width of [390,1440]){
+    const context=await browser.newContext({viewport:{width,height:900}});
+    try{
+      const page=await context.newPage();
+      const requested=new Set();
+      page.on("request",r=>requested.add(new URL(r.url()).pathname));
+      await page.goto(origin+"/en",{waitUntil:"networkidle"});
+      await expect(page.locator("header.topbar .nav-shell")).toBeVisible();
+      await expect(page.locator("main > .hero .hero-copy")).toBeVisible();
+      await expect(page.locator("#capabilities .cap")).toHaveCount(6);
+      await expect(page.locator("#products .product-main")).toBeVisible();
+      await expect(page.locator("#products .product-mini")).toBeVisible();
+      await expect(page.locator("footer.footer .footer-grid-real")).toBeVisible();
+      await expect(page.locator("main .hero .btn-primary")).toHaveAttribute("href","/en/download");
+      await expect(page.locator("main .hero .btn-outline")).toHaveAttribute("href","/en/lite");
+      expect(requested.has("/assets/hero-approved-panorama-v1.webp")).toBe(width===1440);
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+      if(width===390){
+        const toggle=page.locator("[data-nav-toggle]");
+        await toggle.click();
+        await expect(toggle).toHaveAttribute("aria-expanded","true");
+        await expect(page.locator("[data-nav] a.mobile-download")).toBeVisible();
+        await page.keyboard.press("Escape");
+        await expect(toggle).toBeFocused();
+      }
+    }finally{await context.close();}
+  }
+});
