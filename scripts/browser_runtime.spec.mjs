@@ -2291,6 +2291,12 @@ for (const width of [320,390,1440]) {
       const imgs=page.locator("#interface-gallery img");
       const files=["02410/overview.webp","02410/sales.webp","02410/products.webp","02410/purchases.webp","02415/inventory/03-filtered-count.webp","02410/customers.webp","02410/finance.webp","02410/reports.webp"];
       await expect(imgs).toHaveCount(files.length);
+      const more=page.locator("#interface-gallery details.english-interface-more");
+      const summary=more.locator("summary");
+      await expect(more).toHaveJSProperty("open",false);
+      await expect(summary).toBeVisible();
+      await summary.click();
+      await expect(more).toHaveJSProperty("open",true);
       for(let i=0;i<files.length;i++){
         const img=imgs.nth(i), src="/assets/screenshots/"+files[i];
         await expect(img).toHaveAttribute("src",src);

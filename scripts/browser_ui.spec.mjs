@@ -2316,7 +2316,15 @@ test("English interface defers seven originals until native gallery expansion", 
         await expect(more).not.toHaveAttribute("open","");
         await expect(summary).toHaveText("More screenshots (7)");
         await expect(gallery.locator("figure").first()).toBeVisible();
-        for(const {src} of originals.slice(1)) expect(requested.has(src),src+" fetched before expansion").toBe(false);
+        // HTML lazy loading is deliberately disabled when scripting is disabled
+        // (WHATWG anti-tracking rule). Keep the network guard strict with JS on,
+        // and require the full native keyboard/image contract in both modes.
+        await expect(gallery.getByRole("link",{name:/Open full-size/})).toHaveCount(1);
+        if(javaScriptEnabled){
+          for(const {src} of originals.slice(1)) expect(requested.has(src),src+" fetched before expansion at "+width+"px with JS").toBe(false);
+        } else {
+          console.log("EN_INTERFACE_NO_JS_INITIAL "+JSON.stringify({width,requested:[...requested]}));
+        }
         await summary.focus();
         await page.keyboard.press("Enter");
         await expect(more).toHaveAttribute("open","");
