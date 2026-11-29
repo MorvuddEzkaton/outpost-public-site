@@ -104,6 +104,9 @@ PAGE_CONTRACTS: dict[str, dict[str, object]] = {
             "Вбудований онлайн-ПРРО ДПС у повній Windows-версії OutPOSt",
             "Поточний сценарій — гривня",
             "OutPOSt Бухгалтерія входить до основного пакета без окремої ліцензії на модуль",
+            "Windows-інсталятор доступний для завантаження та пройшов приймальні перевірки.",
+            "Authenticode-підпису ще немає, а польове впровадження й регламентовані сценарії оцінюються окремо.",
+            'href="/buhgalterska-programa-dlya-fop"',
         ),
         "forbidden": (
             "Native ПРРО після приймання",
@@ -236,7 +239,7 @@ ACCOUNTING_VERSION_RE = re.compile(r"\bv\d+\.\d+(?:\.\d+)?\b", re.IGNORECASE)
 
 RUNTIME_REQUIRED = (
     "OutPOSt Бухгалтерія входить до пакета OutPOSt без окремої ліцензії на модуль",
-    "OutPOSt Бухгалтерія</a> входить до основного пакета без окремої ліцензії",
+    # FOP package status is checked in PAGE_CONTRACTS, including live verification.
 )
 RUNTIME_FORBIDDEN = (
     "після клієнтського релізу модуль входить до основного пакета OutPOSt",
