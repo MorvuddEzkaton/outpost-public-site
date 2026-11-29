@@ -249,3 +249,38 @@ for (const viewport of [
     expect(failures, failures.join("\n")).toEqual([]);
   });
 }
+
+
+test("phone CTA preserves native dial links and keyboard modal fallback", async ({browser}) => {
+  const context = await browser.newContext({viewport:{width:390,height:844}});
+  try {
+    const page = await context.newPage();
+    await page.goto(origin+"/support",{waitUntil:"load"});
+    const opener=page.locator('main a.button[href^="tel:"]').first();
+    await expect(opener).toHaveAttribute("href",/^tel:/);
+    const dialog=page.locator("[data-phone-dialog]");
+    await opener.focus();
+    await page.keyboard.press("Enter");
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toHaveAccessibleName("Зателефонувати");
+    // The final native action is observed, then prevented by this offline fixture.
+    const prevented = (link, modifiers={}) => link.evaluate((el, modifiers) => {
+      let value = null;
+      const observe = event => { value=event.defaultPrevented; event.preventDefault(); };
+      window.addEventListener("click",observe,{once:true});
+      el.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true,button:0,...modifiers}));
+      window.removeEventListener("click",observe);
+      return value;
+    }, modifiers);
+    expect(await prevented(dialog.locator("[data-phone-dial]"))).toBe(false);
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dialog).not.toBeVisible();
+    await expect(opener).toBeFocused();
+    expect(await prevented(opener,{ctrlKey:true})).toBe(false);
+    await expect(dialog).not.toBeVisible();
+    await page.evaluate(() => { HTMLDialogElement.prototype.showModal=undefined; });
+    expect(await prevented(opener)).toBe(false);
+    await expect(dialog).not.toBeVisible();
+  } finally { await context.close(); }
+});
