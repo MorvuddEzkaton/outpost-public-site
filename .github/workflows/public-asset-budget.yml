@@ -33,3 +33,10 @@ jobs:
 
       - name: Guard public front-end asset budget
         run: python scripts/verify_public_asset_budget.py
+
+      # Diagnostic draft only: use the same pinned decoder as protected publication.
+      - name: Evaluate pixel-identical WebP recompression (read only)
+        run: |
+          python -m pip install Pillow==12.3.0
+          python scripts/audit_inventory_webp_lossless.py
+
