@@ -216,15 +216,6 @@
     });
   };
 
-  const ensurePrivacyWording = () => {
-    document.querySelectorAll(".footer-bottom span").forEach((item) => {
-      const text = item.textContent?.trim();
-      if (text === "Без cookies · Без аналітики · Без онлайн-платежів") {
-        item.textContent = "Без cookies · Без рекламного відстеження · Без онлайн-платежів";
-      }
-    });
-  };
-
   const phoneDisplay = "+380 99 321 08 72";
   const phoneHref = "tel:+380993210872";
 
@@ -292,7 +283,6 @@
   ensureLicenseTerms();
   ensureCommercialFaq();
   void ensureTelegramContact();
-  ensurePrivacyWording();
   updateHeader();
   window.addEventListener("scroll", updateHeader, { passive: true });
 

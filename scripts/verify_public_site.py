@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from collections import Counter, defaultdict
 from datetime import date
+from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -77,7 +78,6 @@ SCRIPT_MARKERS = [
     "1 ліцензія = 1 робочий ПК.",
     "Скільки комп’ютерів покриває одна ліцензія?",
     "Чи входить OutPOSt Бухгалтерія у вартість програми?",
-    "Без рекламного відстеження",
 ]
 
 DISALLOWED_PUBLIC_SOURCE_MARKERS = [
@@ -492,6 +492,31 @@ def check_script_contract(errors: list[str]) -> None:
     for marker in SCRIPT_MARKERS:
         if marker not in text:
             errors.append(f"site/script.js: expected public-site marker missing: {marker}")
+
+
+def contains_obsolete_privacy_wording(source: str) -> bool:
+    # Match the retired claim even when split by markup, entities or nonbreaking hyphens.
+    text = unescape(re.sub(r"<[^>]*>", "", source))
+    text = " ".join(text.translate(str.maketrans({"‑": "-", "–": "-", "—": "-"})).split())
+    return "Без cookies · Без аналітики · Без онлайн-платежів" in text
+
+
+def check_static_privacy_wording(errors: list[str]) -> None:
+    fixtures = (
+        ("<span>Без cookies · Без аналітики · Без онлайн-платежів</span>", True),
+        ("<span>Без cookies &middot; <b>Без аналітики</b> &middot; Без онлайн&#8209;платежів</span>", True),
+        ("<span>Без cookies · Без онлайн‑платежів</span>", False),
+        ("<span>Без cookies · Без рекламного відстеження · Без онлайн-платежів</span>", False),
+    )
+    for source, expected in fixtures:
+        if contains_obsolete_privacy_wording(source) != expected:
+            errors.append("static privacy wording regression fixture failed")
+    for path in public_html_paths(SITE):
+        if contains_obsolete_privacy_wording(read_text(path)):
+            errors.append(f"site/{path.relative_to(SITE).as_posix()}: obsolete privacy wording returned")
+    script = read_text(SITE / "script.js")
+    if "ensurePrivacyWording" in script or contains_obsolete_privacy_wording(script):
+        errors.append("site/script.js: retired privacy wording rewrite returned")
 
 
 def check_fop_static_accounting_content(errors: list[str]) -> None:
@@ -1023,6 +1048,7 @@ def main() -> int:
     check_cabinet_boundary(errors)
     check_script_contract(errors)
     check_fop_static_accounting_content(errors)
+    check_static_privacy_wording(errors)
     check_seo_intent_separation(errors)
     check_demo_runtime_cache(errors)
     check_demo_dialog_contract(errors)
