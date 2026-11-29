@@ -1622,7 +1622,9 @@ test("CSS coverage diagnostic reports initial-render usage without changing styl
   expect(report.results).toHaveLength(12);
   for (const sample of report.results) {
     expect(sample.error, sample.route).toBeUndefined();
-    const shared = sample.cssCoverage.find(r=>r.path==="/assets/site.css");
+    const expectedShared = sample.route==="/interfeis"?"/assets/site-modern-scope.css":"/assets/site.css";
+    const shared = sample.cssCoverage.find(r=>r.path===expectedShared);
+    expect(sample.cssCoverage.filter(r=>["/assets/site.css","/assets/site-modern-scope.css"].includes(r.path)).map(r=>r.path)).toEqual([expectedShared]);
     expect(shared, sample.route).toBeDefined();
     expect(shared.usedBytes).toBeGreaterThan(0);
     expect(shared.usedBytes).toBeLessThanOrEqual(shared.totalBytes);
@@ -1642,16 +1644,18 @@ test("CSS coverage diagnostic reports initial-render usage without changing styl
 // A deliberately conservative experiment; the production stylesheet remains untouched.
 // Compare the actual cascade after removing exclusively legacy-class-scoped rules.
 test("legacy CSS candidate rules preserve interface and modules rendered styles", async ({browser}) => {
-  test.setTimeout(180000);
-  for (const width of [390,1440]) {
+  test.setTimeout(240000);
+  for (const width of [320,390,1440]) {
     const context = await browser.newContext({viewport:{width,height:900},reducedMotion:"reduce"});
     const page = await context.newPage();
+    // Serve the unpruned baseline at the interface stylesheet URL only for this diagnostic.
+    await page.route(origin+"/assets/site-modern-scope.css",r=>r.fulfill({status:200,contentType:"text/css; charset=utf-8",body:fs.readFileSync(path.join(siteRoot,"assets/site.css"),"utf8")}));
     for (const route of ["/interfeis","/modules"]) {
       const scenarios = ["initial","navigation",route==="/interfeis"?"gallery":"disclosure"];
       for (const scenario of scenarios) {
         await page.goto(origin+route,{waitUntil:"load"});
         if (scenario==="navigation") {
-          if (width===390) {
+          if (width<=390) {
             await page.locator("[data-nav-toggle]").click();
             await expect(page.locator("[data-nav-toggle]")).toHaveAttribute("aria-expanded","true");
           } else {
@@ -1674,7 +1678,8 @@ test("legacy CSS candidate rules preserve interface and modules rendered styles"
         }
         await page.evaluate(()=>document.fonts.ready);
         const result = await page.evaluate(() => {
-          const sheet = [...document.styleSheets].find(s=>s.href && new URL(s.href).pathname==="/assets/site.css");
+          const sharedPath=location.pathname==="/interfeis"?"/assets/site-modern-scope.css":"/assets/site.css";
+          const sheet = [...document.styleSheets].find(s=>s.href && new URL(s.href).pathname===sharedPath);
           if (!sheet) throw Error("shared stylesheet missing");
           const legacy = /^(?:body)?\.(?:design-v16|veteran-v16|design-v17)(?=[\s.:[>#~+]|$)/;
           if(document.querySelector(".design-v16,.veteran-v16,.design-v17"))
@@ -1711,12 +1716,13 @@ test("legacy CSS candidate rules preserve interface and modules rendered styles"
               if(mismatches.length>=10)break;
             }
           }
-          return {removed,cssomBytes,elements:elements.length,mismatches,overflow:document.documentElement.scrollWidth-innerWidth};
+          const overflowing=elements.filter(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.right>innerWidth+2;}).slice(0,12).map(el=>({tag:el.tagName,className:el.getAttribute("class"),right:Math.round(el.getBoundingClientRect().right)}));
+          return {removed,cssomBytes,elements:elements.length,mismatches,overflow:document.documentElement.scrollWidth-innerWidth,overflowing};
         });
         expect(result.removed).toBeGreaterThan(0);
         expect(result.mismatches,route+" "+width+" "+scenario).toEqual([]);
-        expect(result.overflow).toBeLessThanOrEqual(2);
         console.log("LEGACY_CSS_PARITY "+JSON.stringify({route,width,scenario,...result}));
+        expect(result.overflow,route+" "+width+" "+scenario+" "+JSON.stringify(result.overflowing)).toBeLessThanOrEqual(2);
       }
     }
     await context.close();
@@ -1731,6 +1737,7 @@ test("generated scoped CSS exactly matches browser-pruned CSSOM and reports comp
   const original=fs.readFileSync(path.join(siteRoot,"assets/site.css"),"utf8");
   const generated=expectedScopedCss(original);
   expect(generated).toEqual(expectedScopedCss(original));
+  expect(fs.readFileSync(path.join(siteRoot,"assets/site-modern-scope.css"),"utf8")).toBe(generated.css);
   expect(generated.css).toContain(createHash("sha256").update(original,"utf8").digest("hex"));
   expect(generated.removed).toBeGreaterThan(0);
   // Mixed selector groups must never be removed; preserve unknown at-rules and quoted braces.
@@ -1740,11 +1747,12 @@ test("generated scoped CSS exactly matches browser-pruned CSSOM and reports comp
   const context=await browser.newContext({viewport:{width:390,height:900}});
   const page=await context.newPage();
   await page.goto(origin+"/interfeis",{waitUntil:"load"});
-  const parsed=await page.evaluate(css=>{
-    const shared=[...document.styleSheets].find(s=>s.href && new URL(s.href).pathname==="/assets/site.css");
-    if(!shared)throw Error("shared stylesheet missing");
-    const generatedSheet=new CSSStyleSheet();
-    generatedSheet.replaceSync(css);
+  const parsed=await page.evaluate(original=>{
+    const generatedSheet=[...document.styleSheets].find(s=>s.href && new URL(s.href).pathname==="/assets/site-modern-scope.css");
+    if(!generatedSheet)throw Error("deployed scoped stylesheet missing");
+    if([...document.styleSheets].some(s=>s.href&&new URL(s.href).pathname==="/assets/site.css"))throw Error("duplicate full stylesheet");
+    const shared=new CSSStyleSheet();
+    shared.replaceSync(original);
     const legacy=/^(?:body)?\.(?:design-v16|veteran-v16|design-v17)(?=[\s.:[>#~+]|$)/;
     let removed=0;
     function prune(container){
@@ -1761,7 +1769,7 @@ test("generated scoped CSS exactly matches browser-pruned CSSOM and reports comp
     const expected=[...shared.cssRules].map(r=>r.cssText);
     const actual=[...generatedSheet.cssRules].map(r=>r.cssText);
     return {removed,equal:JSON.stringify(expected)===JSON.stringify(actual),expectedRules:expected.length,actualRules:actual.length};
-  },generated.css);
+  },original);
   await context.close();
   expect(parsed.removed).toBe(generated.removed);
   expect(parsed.equal).toBe(true);
@@ -1991,4 +1999,29 @@ test("English footer navigation keeps translated support and license destination
       await expect(page.locator("html")).toHaveAttribute("lang","en");
     }
   } finally { await context.close(); }
+});
+
+
+// The shipped scoped resource must preserve native navigation and original image access.
+test("interface scoped stylesheet preserves no-JS image access",async ({browser})=>{
+  for(const width of [320,390,1440]){
+    const context=await browser.newContext({viewport:{width,height:900},javaScriptEnabled:false});
+    try{
+      const page=await context.newPage();
+      await page.goto(origin+"/interfeis",{waitUntil:"load"});
+      await expect(page.locator('link[rel="stylesheet"][href="/assets/site-modern-scope.css"]')).toHaveCount(1);
+      await expect(page.locator('link[rel="stylesheet"][href="/assets/site.css"]')).toHaveCount(0);
+      const layout=await page.evaluate(()=>({overflow:document.documentElement.scrollWidth-innerWidth,offenders:[...document.querySelectorAll("body *")].filter(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.right>innerWidth+2;}).slice(0,12).map(el=>({tag:el.tagName,className:el.getAttribute("class"),right:Math.round(el.getBoundingClientRect().right)}))}));
+      expect(layout.overflow,`${width}px ${JSON.stringify(layout.offenders)}`).toBeLessThanOrEqual(2);
+      const footer=page.locator(".tour-footer nav a");
+      for(const item of await footer.all()) {await expect(item).toBeVisible();expect(await item.evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1})).toBe(true);}
+      const link=page.locator("a[data-tour-gallery]").first();
+      const href=await link.getAttribute("href");
+      expect(href).toMatch(/^\/assets\/screenshots\//);
+      await link.scrollIntoViewIfNeeded();
+      await expect(link).toBeVisible();
+      await link.click();
+      await expect(page).toHaveURL(origin+href);
+    }finally{await context.close()}
+  }
 });
