@@ -185,11 +185,34 @@ def test_license_future_accounting_package_wording_fails() -> None:
 def test_runtime_future_accounting_package_wording_fails() -> None:
     text = "\n".join((
         "OutPOSt Бухгалтерія входить до пакета OutPOSt без окремої ліцензії на модуль",
-        "OutPOSt Бухгалтерія</a> входить до основного пакета без окремої ліцензії",
         "після клієнтського релізу модуль входить до основного пакета OutPOSt",
     ))
     errors = validate_runtime_script_text(text)
     require(any("forbidden runtime" in error for error in errors), "runtime future-tense Accounting package wording must fail")
+
+
+def test_fop_static_maturity_contract_fails_closed() -> None:
+    pathname = "/programa-dlya-fop"
+    text = source_text(pathname)
+    for marker in (
+        "OutPOSt Бухгалтерія входить до основного пакета без окремої ліцензії на модуль",
+        "Windows-інсталятор доступний для завантаження та пройшов приймальні перевірки.",
+        "Authenticode-підпису ще немає, а польове впровадження й регламентовані сценарії оцінюються окремо.",
+        'href="/buhgalterska-programa-dlya-fop"',
+    ):
+        require(marker in text, f"missing fixture marker: {marker}")
+        mutated = text.replace(marker, "")
+        errors = validate_page_text(pathname, mutated)
+        require(any("missing maturity/status marker" in error and marker in error for error in errors),
+                f"FOP static contract must fail if marker is removed: {marker}")
+
+
+def test_runtime_remaining_package_marker_fails_closed() -> None:
+    marker = "OutPOSt Бухгалтерія входить до пакета OutPOSt без окремої ліцензії на модуль"
+    require(not validate_runtime_script_text(marker), "remaining runtime package marker must suffice")
+    errors = validate_runtime_script_text("")
+    require(any("missing runtime maturity/status marker" in error for error in errors),
+            "remaining runtime package marker must still be required")
 
 
 def main() -> int:
@@ -210,6 +233,8 @@ def main() -> int:
         test_homepage_future_accounting_package_wording_fails,
         test_license_future_accounting_package_wording_fails,
         test_runtime_future_accounting_package_wording_fails,
+        test_fop_static_maturity_contract_fails_closed,
+        test_runtime_remaining_package_marker_fails_closed,
     )
     for test in tests:
         test()
