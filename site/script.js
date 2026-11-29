@@ -4,9 +4,6 @@
   const header = document.querySelector("[data-header]");
   const navToggle = document.querySelector("[data-nav-toggle]");
   const nav = document.querySelector("[data-nav]");
-  const toast = document.querySelector("[data-toast]");
-  const copyButtons = document.querySelectorAll("[data-copy-hash]");
-  let toastTimer;
 
   if (!document.getElementById("top")) document.documentElement.id = "top";
 
@@ -20,32 +17,6 @@
     nav.classList.remove("open", "outpost-nav-open", "is-open");
     document.body.classList.remove("nav-open");
     document.documentElement.classList.remove("outpost-nav-lock");
-  };
-
-  const showToast = (message) => {
-    if (!toast) return;
-    toast.textContent = message;
-    toast.classList.add("visible");
-    window.clearTimeout(toastTimer);
-    toastTimer = window.setTimeout(() => toast.classList.remove("visible"), 2400);
-  };
-
-  const copyText = async (value) => {
-    if (navigator.clipboard && window.isSecureContext) {
-      await navigator.clipboard.writeText(value);
-      return;
-    }
-
-    const temporary = document.createElement("textarea");
-    temporary.value = value;
-    temporary.setAttribute("readonly", "");
-    temporary.style.position = "fixed";
-    temporary.style.opacity = "0";
-    document.body.appendChild(temporary);
-    temporary.select();
-    const copied = document.execCommand("copy");
-    temporary.remove();
-    if (!copied) throw new Error("copy failed");
   };
 
   const ensureAccountingLinks = () => {
@@ -303,28 +274,4 @@
     });
   }
 
-  copyButtons.forEach((copyButton) => {
-    copyButton.addEventListener("click", async () => {
-      const hash = copyButton.dataset.hashValue || document.querySelector("#setup-hash")?.textContent?.trim();
-      if (!hash) return;
-      const label = copyButton.querySelector("span") || copyButton;
-      const originalText = label.textContent;
-      try {
-        await copyText(hash);
-        if (toast) {
-          showToast("SHA-256 скопійовано");
-        } else {
-          label.textContent = "Скопійовано";
-          window.setTimeout(() => { label.textContent = originalText; }, 1800);
-        }
-      } catch {
-        if (toast) {
-          showToast("Не вдалося скопіювати — виділіть код вручну");
-        } else {
-          label.textContent = "Скопіюйте вручну";
-          window.setTimeout(() => { label.textContent = originalText; }, 2200);
-        }
-      }
-    });
-  });
 })();
