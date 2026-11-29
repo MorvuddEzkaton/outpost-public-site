@@ -98,7 +98,7 @@
         </div>
         <div class="outpost-question-success" hidden>
           <div class="outpost-question-success-icon" aria-hidden="true">✓</div>
-          <h2>Повідомлення надіслано</h2>
+          <h2 id="outpost-question-success-title">Повідомлення надіслано</h2>
           <p>Дякуємо. Ми отримали ваше повідомлення і відповімо на вказану електронну адресу.</p>
           <button class="outpost-question-done" type="button">Закрити</button>
         </div>
@@ -152,7 +152,8 @@
         form.reset();
         formView.hidden = true;
         success.hidden = false;
-        success.querySelector('.outpost-question-done').focus();
+        dialog.setAttribute('aria-labelledby','outpost-question-success-title');
+        if (dialog.open) success.querySelector('.outpost-question-done').focus();
       } catch (err) {
         status.textContent = err instanceof Error ? err.message : 'Не вдалося надіслати повідомлення. Спробуйте ще раз трохи пізніше.';
         status.classList.add('is-error');
@@ -168,10 +169,13 @@
 
   document.addEventListener('click', e => {
     const trigger = e.target.closest?.('[data-outpost-open-question]');
-    if (!trigger) return;
+    if (!trigger || e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey ||
+        typeof HTMLDialogElement === 'undefined' || typeof HTMLDialogElement.prototype.showModal !== 'function') return;
     e.preventDefault();
     lastQuestionTrigger = trigger;
     const dialog = makeQuestionDialog();
+    if (dialog.open) return;
+    dialog.setAttribute('aria-labelledby','outpost-question-title');
     dialog.querySelector('.outpost-question-form-view').hidden = false;
     dialog.querySelector('.outpost-question-success').hidden = true;
     const status = dialog.querySelector('.outpost-question-status');
