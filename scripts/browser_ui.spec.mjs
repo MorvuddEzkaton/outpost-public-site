@@ -1546,6 +1546,7 @@ test("feature cards deep-link to the existing inventory and loyalty screenshot t
 
 
 test("public Ukrainian controls preserve readable text on mobile", async ({page}) => {
+  await page.route("**/api/telegram/health", route => route.fulfill({json:{enabled:true}}));
   await page.setViewportSize({width:390,height:844});
   await page.goto(origin + "/download", {waitUntil:"load"});
   const details = page.locator('[data-download-product="lite"] details.download-card-details');
@@ -2075,4 +2076,49 @@ test("shared screenshot galleries preserve focus and distinguish horizontal swip
     const second=dots.locator("button").nth(1);
     await second.click(); await expect(second).toHaveAttribute("aria-current","step");
   } finally { await context.close(); }
+});
+
+
+test("floating Telegram contact follows readiness on Ukrainian and English pages", async ({browser}) => {
+  const cases = [
+    {name:"ready",status:200,body:'{"enabled":true}',visible:true},
+    {name:"disabled",status:200,body:'{"enabled":false}',visible:false},
+    {name:"unavailable",status:503,body:'{"enabled":true}',visible:false},
+    {name:"invalid response",status:200,body:'not json',visible:false},
+    {name:"missing readiness flag",status:200,body:'{}',visible:false},
+  ];
+  for (const routePath of ["/download","/en/support"]) {
+    for (const scenario of cases) {
+      const context=await browser.newContext({viewport:{width:390,height:844}});
+      try {
+        const page=await context.newPage();
+        let requests=0, release;
+        const gate=new Promise(resolve=>{release=resolve});
+        await page.route("**/api/telegram/health",async route=>{
+          requests++;
+          await gate;
+          await route.fulfill({status:scenario.status,contentType:"application/json",body:scenario.body});
+        });
+        const request=page.waitForRequest("**/api/telegram/health");
+        await page.goto(origin+routePath,{waitUntil:"domcontentloaded"});
+        await request;
+        const widget=page.locator("[data-telegram-contact]");
+        await expect(widget,routePath+" before "+scenario.name).toHaveCount(0);
+        const response=page.waitForResponse("**/api/telegram/health");
+        release();
+        await (await response).finished();
+        // Let the browser settle the fetch/json promise chain; no real API calls.
+        await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+        if(scenario.visible){
+          await expect(widget).toHaveCount(1);
+          await expect(widget).toBeVisible();
+          await expect(widget).toHaveAttribute("href","https://t.me/OutPOStUA_bot?start=site");
+          await expect(widget).toHaveAttribute("aria-label",routePath.startsWith("/en")?"Contact OutPOSt support on Telegram":"Написати в Telegram — підтримка OutPOSt");
+        }else await expect(widget,routePath+" "+scenario.name).toHaveCount(0);
+        expect(requests).toBe(1);
+        // Explicit support/activation links are not the floating widget.
+        await expect(page.locator('a[href*="t.me/OutPOStUA_bot"]:not([data-telegram-contact])').first()).toBeAttached();
+      } finally { await context.close(); }
+    }
+  }
 });
