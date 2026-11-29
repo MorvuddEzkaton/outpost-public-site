@@ -1,0 +1,47 @@
+name: Measure accepted public site payload (diagnostic only)
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/public-payload-diagnostic.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  measure:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24'
+      - run: npm install --no-save --no-package-lock @playwright/test@1.55.0
+      - run: npx playwright install --with-deps chromium
+      - name: Measure local static pages
+        run: node scripts/audit_mobile_payload.mjs --css-coverage > local-payload.json
+      - name: Measure accepted live pages (read-only)
+        run: node scripts/audit_mobile_payload.mjs --live > live-payload.json
+      - name: Print comparable measurements even if a page failed
+        if: always()
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          for (const file of ['local-payload.json','live-payload.json']) {
+            if (!fs.existsSync(file)) continue;
+            const report=JSON.parse(fs.readFileSync(file,'utf8'));
+            console.log('PAYLOAD_META '+JSON.stringify({mode:report.mode,browser:report.browser,caveat:report.caveat}));
+            for (const row of report.results) {
+              const sum=key=>Object.values(row.byType||{}).reduce((a,v)=>a+(v[key]||0),0);
+              console.log('PAYLOAD_ROW '+JSON.stringify({mode:report.mode,route:row.route,width:row.viewport.width,
+                error:row.error,transferBytes:sum('transferBytes'),encodedBodyBytes:sum('encodedBodyBytes'),
+                decodedBodyBytes:sum('decodedBodyBytes'),requests:sum('requests'),byType:row.byType,
+                loadMs:row.loadMs,overflow:row.horizontalOverflow,blocked:row.blocked,
+                cssCoverage:row.cssCoverage}));
+            }
+          }
+          NODE

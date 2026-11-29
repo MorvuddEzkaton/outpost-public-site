@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 const site = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../site");
 const live = process.argv.includes("--live");
 const cssCoverage = process.argv.includes("--css-coverage");
-const pages = ["/","/features","/modules","/download","/offline-programa-dlya-magazynu","/interfeis"];
+const pages = ["/","/features","/modules","/download","/offline-programa-dlya-magazynu","/interfeis","/oblik-tovariv-u-magazyni","/en","/en/features","/en/download","/en/offline","/en/interface","/en/inventory"];
 const viewports = [{width:390,height:844},{width:1440,height:900}];
 const types = new Map(Object.entries({
   ".html":"text/html; charset=utf-8",".css":"text/css; charset=utf-8",
