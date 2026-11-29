@@ -98,15 +98,20 @@
     if (event.target === dialog) dialog.close();
   });
   stage.addEventListener("touchstart", event => {
-    if (event.touches.length === 1) pointerStart = event.touches[0].clientX;
+    pointerStart = event.touches.length === 1 ? event.touches[0] : null;
   }, {passive:true});
+  stage.addEventListener("touchcancel", () => { pointerStart = null; }, {passive:true});
   stage.addEventListener("touchend", event => {
-    if (pointerStart === null || event.changedTouches.length !== 1) return;
-    const delta = event.changedTouches[0].clientX - pointerStart;
+    const start = pointerStart;
     pointerStart = null;
-    if (Math.abs(delta) >= 55) show(position + (delta < 0 ? 1 : -1));
+    if (!start || event.touches.length || event.changedTouches.length !== 1) return;
+    const end = event.changedTouches[0], dx = end.clientX - start.clientX, dy = end.clientY - start.clientY;
+    if (start.identifier === end.identifier && Math.abs(dx) >= 55 && Math.abs(dx) > Math.abs(dy)) {
+      show(position + (dx < 0 ? 1 : -1));
+    }
   }, {passive:true});
   dialog.addEventListener("close", () => {
+    pointerStart = null;
     document.documentElement.classList.remove("tour-dialog-open");
     if (lastOpener?.isConnected) lastOpener.focus({preventScroll:true});
     lastOpener = null;

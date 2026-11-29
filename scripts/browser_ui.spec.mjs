@@ -2187,3 +2187,40 @@ test("public footer privacy wording is native and stable without JavaScript", as
   }
   expect(snapshots[1]).toEqual(snapshots[0]);
 });
+
+
+test("visual tour lightbox rejects cancelled, vertical and multi-touch swipes", async ({browser}) => {
+  const context = await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+  try {
+    const page = await context.newPage();
+    await page.goto(origin+"/interfeis",{waitUntil:"load"});
+    const first = page.locator("a[data-tour-gallery]").first();
+    await first.click();
+    const stage = page.locator("[data-tour-stage]");
+    const counter = page.locator("[data-tour-count]");
+    const gesture = async (dx,dy,mode="normal") => stage.evaluate((el,{dx,dy,mode}) => {
+      const point=(id,x,y)=>new Touch({identifier:id,target:el,clientX:x,clientY:y});
+      const start=point(1,240,180), end=point(mode==="wrong-id"?2:1,240+dx,180+dy);
+      const extra=point(2,260,200);
+      el.dispatchEvent(new TouchEvent("touchstart",{bubbles:true,touches:[start]}));
+      if(mode==="multi")el.dispatchEvent(new TouchEvent("touchstart",{bubbles:true,touches:[start,extra]}));
+      if(mode==="cancel")el.dispatchEvent(new TouchEvent("touchcancel",{bubbles:true,changedTouches:[start]}));
+      el.dispatchEvent(new TouchEvent("touchend",{bubbles:true,touches:mode==="remaining"?[extra]:[],changedTouches:[end]}));
+    },{dx,dy,mode});
+    await expect(counter).toHaveText("Скріншот 1 із 18");
+    for(const [dx,dy,mode] of [[-80,170,"normal"],[-120,10,"cancel"],[-120,10,"multi"],[-120,10,"wrong-id"],[-120,10,"remaining"],[-30,0,"normal"]]) {
+      await gesture(dx,dy,mode);
+      await expect(counter).toHaveText("Скріншот 1 із 18");
+    }
+    await gesture(-120,10);
+    await expect(counter).toHaveText("Скріншот 2 із 18");
+    await expect(page.locator("[data-tour-thumbs] button").nth(1)).toHaveAttribute("aria-current","true");
+    await gesture(120,10);
+    await expect(counter).toHaveText("Скріншот 1 із 18");
+    await gesture(120,0);
+    await expect(counter).toHaveText("Скріншот 18 із 18");
+    await page.keyboard.press("Escape");
+    await expect(page.locator("[data-tour-lightbox]")).not.toBeVisible();
+    await expect(first).toBeFocused();
+  } finally { await context.close(); }
+});
