@@ -2165,3 +2165,25 @@ test("FOP accounting context and specialist link are present with and without Ja
   }
   expect(snapshots[1]).toEqual(snapshots[0]);
 });
+
+
+test("public footer privacy wording is native and stable without JavaScript", async ({browser}) => {
+  const snapshots = [];
+  for (const javaScriptEnabled of [false, true]) {
+    const context = await browser.newContext({javaScriptEnabled, viewport:{width:390,height:844}});
+    try {
+      const page = await context.newPage();
+      const footers = [];
+      for (const route of ["/", "/download"]) {
+        await page.goto(origin + route, {waitUntil:"load"});
+        const footer = page.locator("footer .footer-bottom");
+        await expect(footer).toHaveCount(1);
+        await expect(footer).toContainText("Без cookies · Без онлайн‑платежів");
+        await expect(footer).not.toContainText("Без аналітики");
+        footers.push(await footer.innerText());
+      }
+      snapshots.push(footers);
+    } finally { await context.close(); }
+  }
+  expect(snapshots[1]).toEqual(snapshots[0]);
+});
