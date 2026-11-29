@@ -52,3 +52,11 @@ html[lang="en"]{scroll-behavior:auto}
 .english-download .download-card-actions{grid-template-rows:none}
 .english-download .download-card-actions>.btn{white-space:normal;height:auto}
 .english-download .download-card-new h2{overflow-wrap:anywhere}
+
+/* English support and license reuse the production service and pricing layouts. */
+.english-support .support-group.lite-faq details{border:1px solid #dce3ea;padding:0}
+.english-support .support-group.lite-faq summary{padding:15px 18px}
+.english-support .support-group.lite-faq details p{padding:0 18px 16px;margin:0}
+.english-support .support-group h2{scroll-margin-top:100px}
+.english-license .price-card .price{font-size:clamp(25px,3vw,36px);overflow-wrap:anywhere}
+.english-license #activation .lite-intro{max-width:none}
