@@ -2604,6 +2604,47 @@ for(const width of [390,1440]){
 }
 
 
+for(const width of [320,390,1440]){
+  test(`English technical depth matches Ukrainian item counts and native disclosure behavior at ${width}px`,async ({browser})=>{
+    const context=await browser.newContext({viewport:{width,height:900},javaScriptEnabled:false});
+    try{
+      const page=await context.newPage();
+      await page.goto(origin+"/features");
+      const ua=page.locator("#technical-depth details");
+      await expect(ua).toHaveCount(13);
+      const uaCounts=await ua.evaluateAll(els=>els.map(el=>el.querySelectorAll("li").length));
+      expect(uaCounts).toEqual([10,10,10,8,6,9,6,7,7,10,8,7,5]);
+      await page.goto(origin+"/en/features");
+      const block=page.locator("#technical-depth");
+      await expect(block).toBeVisible();
+      const details=block.locator("details");
+      await expect(details).toHaveCount(13);
+      await expect(block.locator("li")).toHaveCount(103);
+      expect(await details.evaluateAll(els=>els.map(el=>el.querySelectorAll("li").length))).toEqual(uaCounts);
+      await expect(block.locator("details[open]")).toHaveCount(0);
+      for(let i=0;i<13;i++){
+        const item=details.nth(i), summary=item.locator("summary");
+        await expect(summary.locator(".disclosure-chevron")).toBeVisible();
+        if(width===1440) await expect(summary.locator(".english-expand")).toBeVisible();
+        else await expect(summary.locator(".english-expand")).toBeHidden();
+        await summary.focus();
+        await summary.press("Enter");
+        await expect(item).toHaveAttribute("open","");
+        await expect(item.locator(".detail-body")).toBeVisible();
+        expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+        await summary.press("Space");
+        await expect(item).not.toHaveAttribute("open","");
+        await expect(item.locator(".detail-body")).toBeHidden();
+      }
+      await expect(block.locator('a[href="/eakcyz"]')).toHaveAttribute("hreflang","uk");
+      await expect(block).toContainText("production and write operations are blocked");
+      await expect(block).toContainText("Offline fiscalization and excise-goods operations are not claimed");
+      await expect(block).toContainText("support duration is not license duration");
+      await expect(block).toContainText("transaction must roll back");
+    }finally{await context.close();}
+  });
+}
+
 test("English director gallery and support help reuse real originals and native FAQ anchors",async ({browser})=>{
   for(const width of [390,1440]){
     const context=await browser.newContext({viewport:{width,height:900},javaScriptEnabled:false});
