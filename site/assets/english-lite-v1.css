@@ -93,3 +93,9 @@ html[lang="en"]{scroll-behavior:auto}
 .english-lite .english-section-links{margin-top:22px;line-height:1.6}
 .english-lite .dark .english-section-links a{color:#b9e3ff;text-decoration:underline;text-underline-offset:3px}
 .english-lite .dark .dense-card a{color:#b9e3ff}
+
+/* Native disclosure states: shared UA affordance, English labels, no JS required. */
+.english-support .disclosure-summary>span:first-child{min-width:0;overflow-wrap:anywhere}
+.english-support .disclosure-summary .english-collapse,.english-support details[open]>.disclosure-summary .english-expand{display:none}
+.english-support details[open]>.disclosure-summary .english-collapse{display:inline}
+@media(max-width:600px){.english-support .disclosure-summary .disclosure-label{display:none!important}.english-support .disclosure-summary{gap:8px}}
