@@ -73,3 +73,13 @@ html[lang="en"]{scroll-behavior:auto}
 .english-interface main#main>.tour-shell{padding-top:88px}
 .english-interface #interface-gallery{scroll-margin-top:90px}
 .english-interface .tour-media,.english-interface .tour-text{min-width:0}
+
+/* Visual evidence follow-up: readable links and the original section rhythm. */
+.english-interface main .tour-crumbs,.english-interface main .tour-crumbs a,.english-interface main .tour-crumbs span:last-child{color:#40576c}
+.english-lite main :is(.service-hero,.scenario-hero,.page-hero) p a:not(.btn):not(.lite-action){color:#b9e3ff;text-decoration:underline;text-underline-offset:3px}
+.english-home .lite-home h3{font-size:24px;margin:16px 0 10px}
+.english-home .english-retail-edition{margin-top:32px;padding:24px;border:1px solid #527a9b;border-radius:18px;background:#17344c}
+.english-home .english-retail-edition>p a{color:#b9e3ff;text-decoration:underline}
+.english-license #activation{padding-top:100px}
+.english-license #activation .compact-flow{margin:20px 0}
+.english-license .price-card .price{font-size:clamp(23px,2.5vw,34px)}
