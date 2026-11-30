@@ -2463,6 +2463,14 @@ test("English feature and inventory cards follow production layout and preserve 
         await expect(details.locator(".detail-body")).toBeHidden();
       }
       await expect(flow.locator('a[href="/en/purchasing"]')).toBeVisible();
+      const stock=page.locator("section[aria-labelledby='stock']");
+      await expect(stock.locator(".dense-card")).toHaveCount(6);
+      await expect(stock.locator(".dense-card h3")).toHaveText(["Stock movements","Stocktaking","Multiple local warehouses","Batches and FEFO","Customer debt","Reports and analytics"]);
+      for(let i=0;i<6;i++) await expect(stock.locator(".dense-card").nth(i).locator("li")).toHaveCount(4);
+      await expect(stock.locator('a[href="/en/inventory#inventory-tour"]')).toBeVisible();
+      await expect(stock).toContainText("the remainder stays in transit");
+      await expect(stock).toContainText("Returns restore the original batches");
+      await expect(stock).toContainText("Up to 30 saved report configurations");
       for(const id of ["sales","catalog","stock","fiscal","management","safety","modules","accounting","licensing"]){
         await expect(page.locator("section[aria-labelledby='"+id+"'] .dense-card")).not.toHaveCount(0);
         await expect(page.locator("#"+id)).toBeVisible();
