@@ -2412,3 +2412,18 @@ test("English interface uses the real Ukrainian tour layout and localized full-s
     }finally{await context.close();}
   }
 });
+
+
+test("English Lite preserves the Ukrainian veteran layout and four activation steps",async ({browser})=>{
+  const context=await browser.newContext({viewport:{width:390,height:900},javaScriptEnabled:false});
+  try{
+    const page=await context.newPage();
+    await page.goto(origin+"/en/lite",{waitUntil:"load"});
+    await expect(page.locator("main .scenario-hero .lite-brand-card")).toBeVisible();
+    await expect(page.locator("main .scenario-factbar .shell>div")).toHaveCount(4);
+    await expect(page.locator("main .veteran-benefits .scenario-card")).toHaveCount(3);
+    await expect(page.locator("main .veteran-steps .scenario-flow article")).toHaveCount(4);
+    await expect(page.locator("main .veteran-use")).toContainText("not a government grant");
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+  }finally{await context.close();}
+});
