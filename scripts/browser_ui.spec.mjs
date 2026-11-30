@@ -2492,6 +2492,7 @@ for(const width of [390,1440]){
       await expect(flow.locator(".compact-flow article")).toHaveCount(4);
       await expect(flow.locator(".deep-dive details")).toHaveCount(3);
       await expect(flow.locator(".compact-flow .step-title strong")).toHaveText(["Plan","Order","Receive","Settle"]);
+      for(const label of await flow.locator(".compact-flow .step-title strong").all()) await expect(label).toHaveCSS("color","rgb(23, 40, 60)");
       const disclosureText=["Later exchange-rate changes do not rewrite posted history.","Recommendations and manually selected quantities remain distinct.","A genuine previous advance can be used once"];
       const disclosureListCounts=[9,5,5];
       for(let i=0;i<3;i++){
@@ -2614,6 +2615,7 @@ for(const width of [390,1440]){
       const accounting=page.locator("section[aria-labelledby='accounting']");
       await expect(accounting.locator(".fact-strip>div")).toHaveCount(4);
       await expect(accounting.locator(".fact-strip strong")).toHaveText(["Accounting v1.0.2","No separate license","Windows RC PASS","OutPOSt → Connector"]);
+      for(const label of await accounting.locator(".fact-strip strong").all()) await expect(label).toHaveCSS("color","rgb(23, 40, 60)");
       await expect(accounting.locator(".maturity-anchor")).toContainText("Windows RC 406/406 passed");
       await expect(accounting).toContainText("pre-release");
       await expect(accounting).toContainText("not Authenticode-signed");
