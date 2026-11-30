@@ -2429,14 +2429,14 @@ test("English Lite preserves the Ukrainian veteran layout and four activation st
 });
 
 
-test("English feature and inventory cards follow production layout and preserve local anchors",async ({browser})=>{
-  for(const width of [390,1440]){
+for(const width of [390,1440]){
+  test(`English purchasing and stock parity at ${width}px without JavaScript`,async ({browser})=>{
     const context=await browser.newContext({viewport:{width,height:900},javaScriptEnabled:false});
     try{
       const page=await context.newPage();
       await page.goto(origin+"/en/features");
-      await expect(page.locator("main .dense-section .dense-grid")).toHaveCount(8);
-      await expect(page.locator("main .dense-section.dark .dense-grid")).toHaveCount(2);
+      await expect(page.locator("main .dense-section .dense-grid")).toHaveCount(6);
+      await expect(page.locator("main .dense-section.dark .dense-grid")).toHaveCount(1);
       const flow=page.locator("section[aria-labelledby='purchases']");
       await expect(flow.locator(".compact-flow article")).toHaveCount(4);
       await expect(flow.locator(".deep-dive details")).toHaveCount(3);
@@ -2471,6 +2471,14 @@ test("English feature and inventory cards follow production layout and preserve 
       await expect(stock).toContainText("the remainder stays in transit");
       await expect(stock).toContainText("Returns restore the original batches");
       await expect(stock).toContainText("Up to 30 saved report configurations");
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+    }finally{await context.close();}
+  });
+  test(`English catalog and fiscal parity at ${width}px without JavaScript`,async ({browser})=>{
+    const context=await browser.newContext({viewport:{width,height:900},javaScriptEnabled:false});
+    try{
+      const page=await context.newPage();
+      await page.goto(origin+"/en/features");
       const catalog=page.locator("section[aria-labelledby='catalog']");
       await expect(catalog.locator(".dense-card")).toHaveCount(5);
       await expect(catalog.locator(".dense-card h3")).toHaveText(["Product cards","Bulk editing","Excel without Office","Historical data","Service cards"]);
@@ -2504,6 +2512,14 @@ test("English feature and inventory cards follow production layout and preserve 
       await expect(catalog.locator(".deep-dive details").nth(1).locator("li")).toHaveCount(4);
       await expect(fiscal).toContainText("Offline fiscalization and direct bank-terminal control are not claimed");
       await expect(fiscal.locator('a[href="/prro"]')).toHaveAttribute("hreflang","uk");
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+    }finally{await context.close();}
+  });
+  test(`English sales management and safety parity at ${width}px without JavaScript`,async ({browser})=>{
+    const context=await browser.newContext({viewport:{width,height:900},javaScriptEnabled:false});
+    try{
+      const page=await context.newPage();
+      await page.goto(origin+"/en/features");
       const sales=page.locator("section[aria-labelledby='sales']");
       const management=page.locator("section[aria-labelledby='management']");
       const safety=page.locator("section[aria-labelledby='safety']");
@@ -2531,11 +2547,44 @@ test("English feature and inventory cards follow production layout and preserve 
       await expect(safety).toContainText("not an Authenticode signature");
       await expect(safety.locator('a[href="/en/offline"]')).toBeVisible();
       expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
-      for(const id of ["sales","catalog","stock","management","safety","modules","accounting","licensing"]){
+
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+    }finally{await context.close();}
+  });
+  test(`English modules accounting licensing and anchors parity at ${width}px without JavaScript`,async ({browser})=>{
+    const context=await browser.newContext({viewport:{width,height:900},javaScriptEnabled:false});
+    try{
+      const page=await context.newPage();
+      await page.goto(origin+"/en/features");
+      const modules=page.locator("section[aria-labelledby='modules']");
+      await expect(modules.locator(".dense-card")).toHaveCount(8);
+      await expect(modules.locator(".micro")).toHaveText(["MODULE 1","MODULE 2","MODULE 3","MODULE 4","MODULE 5","MODULE 6","MODULE 7","MODULE 8 · WEB / NETWORK"]);
+      await expect(modules).toContainText("not a production excise integration");
+      const accounting=page.locator("section[aria-labelledby='accounting']");
+      await expect(accounting.locator(".fact-strip>div")).toHaveCount(4);
+      await expect(accounting.locator(".fact-strip strong")).toHaveText(["Accounting v1.0.2","No separate license","Windows RC PASS","OutPOSt → Connector"]);
+      await expect(accounting.locator(".maturity-anchor")).toContainText("Windows RC 406/406 passed");
+      await expect(accounting).toContainText("pre-release");
+      await expect(accounting).toContainText("not Authenticode-signed");
+      const licensing=page.locator("section[aria-labelledby='licensing']");
+      await expect(licensing.locator(".fact-strip>div")).toHaveCount(4);
+      await expect(licensing.locator(".fact-strip strong")).toHaveText(["UAH 2,000","Perpetual","2 years","1 PC — UAH 0"]);
+      await expect(licensing).toContainText("seven-day trial starts after first online activation");
+      await expect(licensing.locator('a[href="/en/license"]')).toBeVisible();
+      for(const id of ["purchases","fiscal","accounting","licensing"]) await expect(page.locator("#"+id)).toBeVisible();
+      for(const id of ["sales","catalog","stock","management","safety","modules"]){
         await expect(page.locator("section[aria-labelledby='"+id+"'] .dense-card")).not.toHaveCount(0);
         await expect(page.locator("#"+id)).toBeVisible();
       }
       expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+    }finally{await context.close();}
+  });
+  test(`English inventory and purchasing routes parity at ${width}px without JavaScript`,async ({browser})=>{
+    const context=await browser.newContext({viewport:{width,height:900},javaScriptEnabled:false});
+    try{
+      const page=await context.newPage();
+      await page.goto(origin+"/en/features");
       await page.goto(origin+"/en/inventory#inventory-discrepancy-example");
       await expect(page.locator("#inventory-discrepancy-example .scenario-card")).toHaveCount(3);
       await expect(page.locator("#inventory-discrepancy-example")).toContainText("Uncounted products are not automatically treated as zero");
@@ -2549,9 +2598,10 @@ test("English feature and inventory cards follow production layout and preserve 
       expect(order.indexOf("procurement-workflow")).toBeLessThan(order.indexOf("replenishment-plan"));
       expect(order.indexOf("batch-fefo")).toBeLessThan(order.indexOf("partial-delivery-example"));
       expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
     }finally{await context.close();}
-  }
-});
+  });
+}
 
 
 test("English director gallery and support help reuse real originals and native FAQ anchors",async ({browser})=>{
