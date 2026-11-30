@@ -2441,7 +2441,8 @@ test("English feature and inventory cards follow production layout and preserve 
       await expect(flow.locator(".compact-flow article")).toHaveCount(4);
       await expect(flow.locator(".deep-dive details")).toHaveCount(3);
       await expect(flow.locator(".compact-flow .step-title strong")).toHaveText(["Plan","Order","Receive","Settle"]);
-      const disclosureText=["Later exchange-rate changes do not rewrite posted history.","Recommendations and manually selected quantities remain distinct.","Remaining quantities stay open."];
+      const disclosureText=["Later exchange-rate changes do not rewrite posted history.","Recommendations and manually selected quantities remain distinct.","A genuine previous advance can be used once"];
+      const disclosureListCounts=[9,5,5];
       for(let i=0;i<3;i++){
         const details=flow.locator("details").nth(i), summary=details.locator("summary");
         await expect(details).not.toHaveAttribute("open","");
@@ -2452,6 +2453,7 @@ test("English feature and inventory cards follow production layout and preserve 
         await summary.press("Enter");
         await expect(details).toHaveAttribute("open","");
         await expect(details.locator(".detail-body")).toBeVisible();
+        await expect(details.locator(".detail-body li")).toHaveCount(disclosureListCounts[i]);
         await expect(details).toContainText(disclosureText[i]);
         if(width===1440) await expect(summary.locator(".english-collapse")).toBeVisible();
         else await expect(summary.locator(".english-collapse")).toBeHidden();
