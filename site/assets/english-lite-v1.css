@@ -60,3 +60,5 @@ html[lang="en"]{scroll-behavior:auto}
 .english-support .support-group h2{scroll-margin-top:100px}
 .english-license .price-card .price{font-size:clamp(25px,3vw,36px);overflow-wrap:anywhere}
 .english-license #activation .lite-intro{max-width:none}
+
+.english-download #lite-download > .text-link{display:flex;align-items:center;min-height:44px;margin-top:8px}

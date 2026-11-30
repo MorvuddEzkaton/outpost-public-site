@@ -2312,7 +2312,7 @@ for (const width of [320,390,1440]) {
       await page.locator("header [data-site-language='en']").click();
       await expect(page).toHaveURL(origin+"/en/interface");
       await page.goto(origin+"/en/features");
-      await page.locator('main a[href="/en/interface"]').click();
+      await page.locator('main a[href="/en/interface"]').filter({hasText:"Real interface screenshots"}).click();
       await expect(page).toHaveURL(origin+"/en/interface");
     } finally { await context.close(); }
   });
