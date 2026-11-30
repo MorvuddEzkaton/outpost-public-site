@@ -32,3 +32,54 @@
 
 /* Native fragment jumps must settle immediately before the next action. */
 html[lang="en"]{scroll-behavior:auto}
+
+/* English home uses the same production hero, rail, product cards and chrome as UA. */
+.english-home .english-editions-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.english-home .english-hero-links{margin:16px 0 0;color:#d4e5f3;font-size:14px}
+.english-home .english-hero-links a{color:#b6ddff;text-decoration:underline}
+.english-home .dense-section .lite-intro h2{font-size:clamp(26px,3vw,40px);line-height:1.2;letter-spacing:-.025em}
+@media(max-width:600px){.english-home .english-editions-grid{grid-template-columns:1fr}}
+
+/* Shared English pages use the Ukrainian production navigation and footer. */
+.english-lite .english-rail-title{font-size:16px;margin:12px 0;line-height:1.35}
+.english-lite .content-rail nav.shell{padding-block:0}
+.english-features .feature-hero-device .feature-preview{margin:0;max-width:none}
+.english-features .feature-hero-device .feature-preview figcaption{padding:8px 12px;background:#fff}
+.english-lite .dense-section .english-editorial-copy{max-width:850px}
+.english-lite .dense-section .lite-intro>h2{font-size:clamp(26px,3vw,40px);line-height:1.2;letter-spacing:-.025em}
+.english-download .download-triple .download-card-new{grid-template-rows:auto auto minmax(68px,auto) auto auto auto auto}
+.english-download .download-triple .download-facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+.english-download .download-card-actions{grid-template-rows:none}
+.english-download .download-card-actions>.btn{white-space:normal;height:auto}
+.english-download .download-card-new h2{overflow-wrap:anywhere}
+
+/* English support and license reuse the production service and pricing layouts. */
+.english-support .support-group.lite-faq details{border:1px solid #dce3ea;padding:0}
+.english-support .support-group.lite-faq summary{padding:15px 18px}
+.english-support .support-group.lite-faq details p{padding:0 18px 16px;margin:0}
+.english-support .support-group h2{scroll-margin-top:100px}
+.english-license .price-card .price{font-size:clamp(25px,3vw,36px);overflow-wrap:anywhere}
+.english-license #activation .lite-intro{max-width:none}
+
+.english-download #lite-download > .text-link{display:flex;align-items:center;min-height:44px;margin-top:8px}
+
+/* Native production scenario cards, localized diagrams and real workflow carousels. */
+.english-lite .scenario-section .lite-intro{max-width:850px}
+.english-lite .scenario-section .lite-intro h2{font-size:clamp(26px,3vw,40px);line-height:1.2;letter-spacing:-.025em}
+.english-lite .scenario-visual .visual-note{overflow-wrap:anywhere}
+.english-lite .feature-tour .tour-intro a{color:#b9e9ff}
+
+/* Match the UA visual tour while retaining the shared header. */
+.english-interface main#main>.tour-shell{padding-top:88px}
+.english-interface #interface-gallery{scroll-margin-top:90px}
+.english-interface .tour-media,.english-interface .tour-text{min-width:0}
+
+/* Visual evidence follow-up: readable links and the original section rhythm. */
+.english-interface main .tour-crumbs,.english-interface main .tour-crumbs a,.english-interface main .tour-crumbs span:last-child{color:#40576c}
+.english-lite main :is(.service-hero,.scenario-hero,.page-hero) p a:not(.btn):not(.lite-action){color:#b9e3ff;text-decoration:underline;text-underline-offset:3px}
+.english-home .lite-home h3{font-size:24px;margin:16px 0 10px}
+.english-home .english-retail-edition{margin-top:32px;padding:24px;border:1px solid #527a9b;border-radius:18px;background:#17344c}
+.english-home .english-retail-edition>p a{color:#b9e3ff;text-decoration:underline}
+.english-license #activation{padding-top:100px}
+.english-license #activation .compact-flow{margin:20px 0}
+.english-license .price-card .price{font-size:clamp(23px,2.5vw,34px)}

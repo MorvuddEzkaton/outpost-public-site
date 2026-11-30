@@ -2,6 +2,8 @@
    All links retain their original href as a same-tab fallback if JS is disabled. */
 (() => {
   "use strict";
+  const en = document.documentElement.lang === "en";
+  const label = (uk, english) => en ? english : uk;
   const dialog = document.querySelector("[data-tour-lightbox]");
   const links = [...document.querySelectorAll("a[data-tour-gallery]")];
   if (!dialog || !links.length || typeof dialog.showModal !== "function") return;
@@ -16,7 +18,7 @@
   const stage = dialog.querySelector("[data-tour-stage]");
   const records = links.map(link => ({
     url: link.getAttribute("href"),
-    alt: link.querySelector("img")?.alt?.trim() || "Скріншот OutPOSt",
+    alt: link.querySelector("img")?.alt?.trim() || label("Скріншот OutPOSt", "OutPOSt screenshot"),
     opener: link
   }));
   const thumbButtons = [];
@@ -30,7 +32,7 @@
     largeImage.src = image.url;
     largeImage.alt = image.alt;
     caption.textContent = image.alt;
-    count.textContent = "Скріншот " + (position + 1) + " із " + records.length;
+    count.textContent = label("Скріншот ", "Screenshot ") + (position + 1) + label(" із ", " of ") + records.length;
     thumbButtons.forEach((button, i) => {
       const active = i === position;
       button.setAttribute("aria-current", active ? "true" : "false");
@@ -53,7 +55,7 @@
       const thumb = document.createElement("button");
       thumb.type = "button";
       thumb.className = "tour-lightbox-thumb";
-      thumb.setAttribute("aria-label", "Показати " + (index + 1) + ": " + record.alt);
+      thumb.setAttribute("aria-label", label("Показати ", "Show ") + (index + 1) + ": " + record.alt);
       const preview = document.createElement("img");
       preview.alt = "";
       preview.loading = "lazy";

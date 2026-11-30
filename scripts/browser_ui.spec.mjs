@@ -2290,3 +2290,140 @@ test("public contact dialog keeps accessible names, form values and focus across
     expect(calls).toHaveLength(2);
   } finally { await context.close(); }
 });
+
+
+test("English homepage uses Ukrainian production design components and responsive hero assets", async ({browser}) => {
+  for(const width of [390,1440]){
+    const context=await browser.newContext({viewport:{width,height:900}});
+    try{
+      const page=await context.newPage();
+      const requested=new Set();
+      page.on("request",r=>requested.add(new URL(r.url()).pathname));
+      await page.goto(origin+"/en",{waitUntil:"networkidle"});
+      await expect(page.locator("header.topbar .nav-shell")).toBeVisible();
+      await expect(page.locator("main > .hero .hero-copy")).toBeVisible();
+      await expect(page.locator("#capabilities .cap")).toHaveCount(6);
+      await expect(page.locator("#products .product-main")).toBeVisible();
+      await expect(page.locator("#products .product-mini")).toBeVisible();
+      await expect(page.locator("footer.footer .footer-grid-real")).toBeVisible();
+      await expect(page.locator("main .hero .btn-primary")).toHaveAttribute("href","/en/download");
+      await expect(page.locator("main .hero .btn-outline")).toHaveAttribute("href","/en/lite");
+      expect(requested.has("/assets/hero-approved-panorama-v1.webp")).toBe(width===1440);
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+      if(width===390){
+        const toggle=page.locator("[data-nav-toggle]");
+        await toggle.click();
+        await expect(toggle).toHaveAttribute("aria-expanded","true");
+        await expect(page.locator("[data-nav] a.mobile-download")).toBeVisible();
+        await page.keyboard.press("Escape");
+        await expect(toggle).toBeFocused();
+      }
+    }finally{await context.close();}
+  }
+});
+
+
+test("English pages share the Ukrainian navigation and footer, with real download and feature components", async ({browser})=>{
+  test.setTimeout(120000);
+  const routes=["/en","/en/lite","/en/download","/en/support","/en/features","/en/license","/en/interface","/en/inventory","/en/purchasing","/en/offline"];
+  for(const width of [390,1440]){
+    const context=await browser.newContext({viewport:{width,height:900}});
+    try{
+      const page=await context.newPage();
+      for(const route of routes){
+        await page.goto(origin+route,{waitUntil:"load"});
+        await expect(page.locator("header.topbar .nav-shell")).toBeVisible();
+        await expect(page.locator("footer.footer .footer-grid-real")).toBeVisible();
+        await expect(page.locator("header [data-site-language='en']")).toHaveAttribute("aria-current","true");
+        await expect(page.locator("footer a[href='/en/support']")).toHaveCount(1);
+        await expect(page.locator("footer a[href='/en/license']")).toHaveCount(1);
+        expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth),route+" "+width).toBeLessThanOrEqual(1);
+        if(width===390){
+          const toggle=page.locator("[data-nav-toggle]");
+          await toggle.click();
+          await expect(toggle).toHaveAttribute("aria-expanded","true");
+          await expect(page.locator("[data-nav] .mobile-download")).toBeVisible();
+          await page.keyboard.press("Escape");
+          await expect(toggle).toBeFocused();
+        }
+      }
+      await page.goto(origin+"/en/download");
+      await expect(page.locator("main .service-hero")).toBeVisible();
+      await expect(page.locator("#download-editions .download-triple .download-card-new")).toHaveCount(3);
+      await page.goto(origin+"/en/features");
+      await expect(page.locator("main .page-hero-features .feature-hero-device")).toBeVisible();
+      await expect(page.locator("#feature-topics nav a")).toHaveCount(10);
+    }finally{await context.close();}
+  }
+});
+
+
+test("English workflow tours reuse localized production carousel and native originals",async ({browser})=>{
+  test.setTimeout(120000);
+  for(const [route,id,count] of [["/en/offline","offline-tour",5],["/en/inventory","inventory-tour",5],["/en/purchasing","procurement-workflow",6]]){
+    for(const width of [390,1440]){
+      const context=await browser.newContext({viewport:{width,height:900}});
+      try{
+        const page=await context.newPage();
+        await page.goto(origin+route,{waitUntil:"load"});
+        await expect(page.locator(".scenario-hero .scenario-visual")).toBeVisible();
+        const tour=page.locator("#"+id),carousel=tour.locator(".live-shot-carousel");
+        await expect(tour.locator("figure.tour-shot")).toHaveCount(count);
+        await expect(carousel).toHaveAttribute("aria-roledescription","carousel");
+        await expect(tour.locator(".live-shot-counter")).toHaveText("Step 1 of "+count);
+        const next=tour.getByRole("button",{name:"Next step",exact:true});
+        await next.click();
+        await expect(tour.locator(".live-shot-counter")).toHaveText("Step 2 of "+count);
+        const current=tour.locator("figure.tour-shot:not([hidden]) a").first();
+        await current.click();
+        const modal=page.getByRole("dialog",{name:"Screenshot viewer"});
+        await expect(modal).toBeVisible();
+        await expect(modal.locator(".live-shot-dialog-count")).toHaveText("2 / "+count);
+        await modal.getByRole("button",{name:"Close viewer"}).click();
+        await expect(modal).not.toBeVisible();
+        await expect(current).toBeFocused();
+        expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth),route+" "+width).toBeLessThanOrEqual(1);
+      }finally{await context.close();}
+    }
+  }
+});
+
+
+test("English interface uses the real Ukrainian tour layout and localized full-size gallery",async ({browser})=>{
+  for(const width of [390,1440]){
+    const context=await browser.newContext({viewport:{width,height:900}});
+    try{
+      const page=await context.newPage();
+      await page.goto(origin+"/en/interface",{waitUntil:"load"});
+      await expect(page.locator(".tour-intro h1")).toBeVisible();
+      await expect(page.locator("#interface-gallery .tour-section")).toHaveCount(8);
+      await expect(page.locator("#interface-gallery .tour-section.tour-reverse")).toHaveCount(4);
+      const opener=page.locator("#interface-gallery a[data-tour-gallery]").first();
+      await opener.click();
+      const modal=page.getByRole("dialog",{name:"OutPOSt screenshot gallery"});
+      await expect(modal).toBeVisible();
+      await expect(modal.locator("[data-tour-count]")).toHaveText("Screenshot 1 of 8");
+      await modal.getByRole("button",{name:"Next screenshot"}).click();
+      await expect(modal.locator("[data-tour-count]")).toHaveText("Screenshot 2 of 8");
+      await page.keyboard.press("Escape");
+      await expect(modal).not.toBeVisible();
+      await expect(opener).toBeFocused();
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+    }finally{await context.close();}
+  }
+});
+
+
+test("English Lite preserves the Ukrainian veteran layout and four activation steps",async ({browser})=>{
+  const context=await browser.newContext({viewport:{width:390,height:900},javaScriptEnabled:false});
+  try{
+    const page=await context.newPage();
+    await page.goto(origin+"/en/lite",{waitUntil:"load"});
+    await expect(page.locator("main .scenario-hero .lite-brand-card")).toBeVisible();
+    await expect(page.locator("main .scenario-factbar .shell>div")).toHaveCount(4);
+    await expect(page.locator("main .veteran-benefits .scenario-card")).toHaveCount(3);
+    await expect(page.locator("main .veteran-steps .scenario-flow article")).toHaveCount(4);
+    await expect(page.locator("main .veteran-use")).toContainText("not a government grant");
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+  }finally{await context.close();}
+});

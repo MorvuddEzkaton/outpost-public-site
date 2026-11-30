@@ -2312,7 +2312,7 @@ for (const width of [320,390,1440]) {
       await page.locator("header [data-site-language='en']").click();
       await expect(page).toHaveURL(origin+"/en/interface");
       await page.goto(origin+"/en/features");
-      await page.locator('main a[href="/en/interface"]').click();
+      await page.locator('main a[href="/en/interface"]').filter({hasText:"Real interface screenshots"}).click();
       await expect(page).toHaveURL(origin+"/en/interface");
     } finally { await context.close(); }
   });
@@ -2354,7 +2354,7 @@ for (const width of [320,390,1440]) {
       await page.locator('main a[href="/en/lite#ubd"]').click();
       await expect(page).toHaveURL(origin+"/en/lite#ubd");
       await page.goto(origin+"/en/download");
-      await expect(page.locator("main .scenario-hero")).toContainText("Browsing on a phone or tablet?");
+      await expect(page.locator("main .service-hero")).toContainText("Browsing on a phone or tablet?");
       await expect(page.locator("#lite-download a[href='/download#lite-download']")).toHaveCount(1);
       await expect(page.locator("#retail-download a[href='/setup/OutPOSt-Setup.exe']")).toHaveCount(1);
       expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
