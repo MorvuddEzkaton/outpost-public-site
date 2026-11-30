@@ -2435,7 +2435,7 @@ test("English feature and inventory cards follow production layout and preserve 
     try{
       const page=await context.newPage();
       await page.goto(origin+"/en/features");
-      await expect(page.locator("main .dense-section .dense-grid")).toHaveCount(9);
+      await expect(page.locator("main .dense-section .dense-grid")).toHaveCount(8);
       await expect(page.locator("main .dense-section.dark .dense-grid")).toHaveCount(2);
       const flow=page.locator("section[aria-labelledby='purchases']");
       await expect(flow.locator(".compact-flow article")).toHaveCount(4);
@@ -2471,7 +2471,40 @@ test("English feature and inventory cards follow production layout and preserve 
       await expect(stock).toContainText("the remainder stays in transit");
       await expect(stock).toContainText("Returns restore the original batches");
       await expect(stock).toContainText("Up to 30 saved report configurations");
-      for(const id of ["sales","catalog","stock","fiscal","management","safety","modules","accounting","licensing"]){
+      const catalog=page.locator("section[aria-labelledby='catalog']");
+      await expect(catalog.locator(".dense-card")).toHaveCount(5);
+      await expect(catalog.locator(".dense-card h3")).toHaveText(["Product cards","Bulk editing","Excel without Office","Historical data","Service cards"]);
+      await expect(catalog.locator(".dense-card li")).toHaveCount(10);
+      await expect(catalog.locator(".deep-dive details")).toHaveCount(2);
+      const fiscal=page.locator("section[aria-labelledby='fiscal']");
+      await expect(fiscal.locator("table thead th")).toHaveCount(4);
+      await expect(fiscal.locator("table tbody tr")).toHaveCount(3);
+      await expect(fiscal.locator("table tbody th")).toHaveText(["MINI-T400ME","CheckBox","Native OutPOSt PRRO"]);
+      await expect(fiscal.locator(".status-ok")).toHaveText(["Supported","Optional module","Available online"]);
+      await expect(fiscal.locator(".deep-dive details")).toHaveCount(2);
+      const tableRegion=fiscal.locator(".english-fiscal-table");
+      await tableRegion.focus();
+      await expect(tableRegion).toBeFocused();
+      if(width===390) expect(await tableRegion.evaluate(el=>el.scrollWidth>el.clientWidth)).toBe(true);
+      else expect(await tableRegion.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+      for(const section of [catalog,fiscal]){
+        for(const details of await section.locator("details").all()){
+          const summary=details.locator("summary");
+          await expect(summary.locator(".disclosure-chevron")).toBeVisible();
+          await summary.focus();
+          await summary.press("Enter");
+          await expect(details).toHaveAttribute("open","");
+          await expect(details.locator(".detail-body")).toBeVisible();
+          expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+          await summary.press("Space");
+          await expect(details).not.toHaveAttribute("open","");
+        }
+      }
+      await expect(catalog.locator(".deep-dive details").nth(0).locator("li")).toHaveCount(5);
+      await expect(catalog.locator(".deep-dive details").nth(1).locator("li")).toHaveCount(4);
+      await expect(fiscal).toContainText("Offline fiscalization and direct bank-terminal control are not claimed");
+      await expect(fiscal.locator('a[href="/prro"]')).toHaveAttribute("hreflang","uk");
+      for(const id of ["sales","catalog","stock","management","safety","modules","accounting","licensing"]){
         await expect(page.locator("section[aria-labelledby='"+id+"'] .dense-card")).not.toHaveCount(0);
         await expect(page.locator("#"+id)).toBeVisible();
       }
