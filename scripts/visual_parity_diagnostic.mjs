@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 const site = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../site");
 const live = false; // Local-only evidence, never production.
 const cssCoverage = process.argv.includes("--css-coverage");
-const targets = {"/features":[".page-hero-features",".lite-note","#technical-depth",".feature-tour.single-shot-slider"],"/en/features":[".page-hero-features",".lite-note","#technical-depth","#features-real-ui"]};
+const targets = {"/features":[".feature-tour.single-shot-slider"],"/en/features":["#features-real-ui"]};
 const pages = Object.keys(targets);
 await fs.mkdir("visual-parity-artifacts",{recursive:true});
 const viewports = [{width:320,height:800},{width:390,height:844},{width:1440,height:900}];
