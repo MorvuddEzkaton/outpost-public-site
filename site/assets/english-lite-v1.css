@@ -118,3 +118,7 @@ html[lang="en"]{scroll-behavior:auto}
 .english-features .english-fiscal-table:focus-visible{outline:3px solid #1878ff;outline-offset:3px}
 .english-features .english-fiscal-table .compare-table{min-width:600px}
 .english-features .english-fiscal-table .compare-table tbody th{background:#fff;color:#203247;font-size:14px;letter-spacing:normal;text-transform:none}
+
+/* White cards embedded in dark sections must retain dark foreground text. */
+.english-features .dark .compact-flow .step-title strong,
+.english-features .dark .fact-strip strong{color:#17283c}

@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 const site = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../site");
 const live = false; // Local-only evidence, never production.
 const cssCoverage = process.argv.includes("--css-coverage");
-const targets = {"/features":["#sales","#catalog","#purchases","#stock","#fiscal","#management","#safety","#modules","#accounting","#license-details"],"/en/features":["section[aria-labelledby='sales']","section[aria-labelledby='catalog']","section[aria-labelledby='purchases']","section[aria-labelledby='stock']","section[aria-labelledby='fiscal']","section[aria-labelledby='management']","section[aria-labelledby='safety']","section[aria-labelledby='modules']","section[aria-labelledby='accounting']","section[aria-labelledby='licensing']"],"/avtomatyzatsiya-zakupivel-i-skladu":["#purchase-currencies"],"/en/purchasing":["#purchase-currencies"]};
+const targets = {"/features":["#purchases","#accounting"],"/en/features":["section[aria-labelledby='purchases']","section[aria-labelledby='accounting']"]};
 const pages = Object.keys(targets);
 await fs.mkdir("visual-parity-artifacts",{recursive:true});
 const viewports = [{width:390,height:844},{width:1440,height:900}];
