@@ -2402,9 +2402,9 @@ test("English interface uses the real Ukrainian tour layout and localized full-s
       await opener.click();
       const modal=page.getByRole("dialog",{name:"OutPOSt screenshot gallery"});
       await expect(modal).toBeVisible();
-      await expect(modal.locator("[data-tour-count]")).toHaveText("Screenshot 1 of 8");
+      await expect(modal.locator("[data-tour-count]")).toHaveText("Screenshot 9 of 16");
       await modal.getByRole("button",{name:"Next screenshot"}).click();
-      await expect(modal.locator("[data-tour-count]")).toHaveText("Screenshot 2 of 8");
+      await expect(modal.locator("[data-tour-count]")).toHaveText("Screenshot 10 of 16");
       await page.keyboard.press("Escape");
       await expect(modal).not.toBeVisible();
       await expect(opener).toBeFocused();
@@ -2452,6 +2452,40 @@ test("English feature and inventory cards follow production layout and preserve 
       expect(order.indexOf("purchase-currencies")).toBeLessThan(order.indexOf("procurement-workflow"));
       expect(order.indexOf("procurement-workflow")).toBeLessThan(order.indexOf("replenishment-plan"));
       expect(order.indexOf("batch-fefo")).toBeLessThan(order.indexOf("partial-delivery-example"));
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+    }finally{await context.close();}
+  }
+});
+
+
+test("English director gallery and support help reuse real originals and native FAQ anchors",async ({browser})=>{
+  for(const width of [390,1440]){
+    const context=await browser.newContext({viewport:{width,height:900},javaScriptEnabled:false});
+    try{
+      const page=await context.newPage();
+      await page.goto(origin+"/en/interface");
+      const originals=page.locator("main a[data-tour-gallery]");
+      await expect(originals).toHaveCount(16);
+      const director=originals.filter({has:page.locator("img[src*='/02422/director-payroll/']")});
+      await expect(director).toHaveCount(8);
+      for(let i=0;i<8;i++){
+        const link=director.nth(i),img=link.locator("img");
+        await img.scrollIntoViewIfNeeded();
+        await expect.poll(()=>img.evaluate(el=>el.complete&&el.naturalWidth===760&&el.naturalHeight===427)).toBe(true);
+        expect(await link.getAttribute("href")).toBe(await img.getAttribute("src"));
+      }
+      await director.first().click();
+      await expect(page).toHaveURL(/\/assets\/screenshots\/02422\/director-payroll\/01-ohliad-dyrektora\.webp$/);
+      await page.goto(origin+"/en/support");
+      await expect(page.locator(".support-layout .support-group")).toHaveCount(10);
+      await expect(page.locator(".lite-faq details")).toHaveCount(37);
+      const link=page.locator(".support-nav a[href='#updates-faq']");
+      await link.click();
+      await expect(page).toHaveURL(origin+"/en/support#updates-faq");
+      await expect(page.locator("section#updates-faq h2")).toBeVisible();
+      const help=page.locator("section[aria-labelledby='support-help-heading'] img");
+      await help.scrollIntoViewIfNeeded();
+      await expect.poll(()=>help.evaluate(el=>el.complete&&el.naturalWidth===1100&&el.naturalHeight===760)).toBe(true);
       expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
     }finally{await context.close();}
   }

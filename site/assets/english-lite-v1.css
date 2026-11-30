@@ -57,7 +57,12 @@ html[lang="en"]{scroll-behavior:auto}
 .english-support .support-group.lite-faq details{border:1px solid #dce3ea;padding:0}
 .english-support .support-group.lite-faq summary{padding:15px 18px}
 .english-support .support-group.lite-faq details p{padding:0 18px 16px;margin:0}
-.english-support .support-group h2{scroll-margin-top:100px}
+.english-support .support-group{scroll-margin-top:90px}
+.english-support .english-support-intro h2{margin:0 0 12px}
+.english-support .english-support-intro p{margin:0;line-height:1.6}
+.english-interface .tour-integration-grid a{white-space:normal;overflow-wrap:anywhere}
+.english-interface .tour-secondary{min-width:0}
+.english-interface .tour-integration-grid article{min-width:0}
 .english-license .price-card .price{font-size:clamp(25px,3vw,36px);overflow-wrap:anywhere}
 .english-license #activation .lite-intro{max-width:none}
 
