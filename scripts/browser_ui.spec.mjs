@@ -2440,9 +2440,27 @@ test("English feature and inventory cards follow production layout and preserve 
       const flow=page.locator("section[aria-labelledby='purchases']");
       await expect(flow.locator(".compact-flow article")).toHaveCount(4);
       await expect(flow.locator(".deep-dive details")).toHaveCount(3);
-      await flow.locator("summary").first().click();
-      await expect(flow.locator("details").first()).toHaveAttribute("open","");
-      await expect(flow.locator("details").first()).toContainText("Later exchange-rate changes do not rewrite posted history.");
+      await expect(flow.locator(".compact-flow .step-title strong")).toHaveText(["Plan","Order","Receive","Settle"]);
+      const disclosureText=["Later exchange-rate changes do not rewrite posted history.","Recommendations and manually selected quantities remain distinct.","Remaining quantities stay open."];
+      for(let i=0;i<3;i++){
+        const details=flow.locator("details").nth(i), summary=details.locator("summary");
+        await expect(details).not.toHaveAttribute("open","");
+        await expect(summary.locator(".disclosure-chevron")).toBeVisible();
+        if(width===1440) await expect(summary.locator(".english-expand")).toBeVisible();
+        else await expect(summary.locator(".english-expand")).toBeHidden();
+        await summary.focus();
+        await summary.press("Enter");
+        await expect(details).toHaveAttribute("open","");
+        await expect(details.locator(".detail-body")).toBeVisible();
+        await expect(details).toContainText(disclosureText[i]);
+        if(width===1440) await expect(summary.locator(".english-collapse")).toBeVisible();
+        else await expect(summary.locator(".english-collapse")).toBeHidden();
+        expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+        await summary.press("Space");
+        await expect(details).not.toHaveAttribute("open","");
+        await expect(details.locator(".detail-body")).toBeHidden();
+      }
+      await expect(flow.locator('a[href="/en/purchasing"]')).toBeVisible();
       for(const id of ["sales","catalog","stock","fiscal","management","safety","modules","accounting","licensing"]){
         await expect(page.locator("section[aria-labelledby='"+id+"'] .dense-card")).not.toHaveCount(0);
         await expect(page.locator("#"+id)).toBeVisible();
