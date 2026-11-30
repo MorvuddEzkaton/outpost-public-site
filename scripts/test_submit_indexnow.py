@@ -53,12 +53,12 @@ def test_changed_url_selection() -> None:
         "site/old-page.html": "https://outpost.com.ua/old-page",
     }
     selected = indexnow.select_urls(
-        {"site/support.html", "site/old-page.html", "site/styles.css", "site/_worker.js"},
+        {"site/support.html", "site/old-page.html", "site/sitemap.xml", "site/styles.css", "site/_worker.js"},
         current,
         base,
     )
     require(
-        selected == ["https://outpost.com.ua/old-page", "https://outpost.com.ua/support"],
+        selected == ["https://outpost.com.ua/new-page", "https://outpost.com.ua/old-page", "https://outpost.com.ua/support"],
         f"unexpected changed URL selection: {selected!r}",
     )
 
