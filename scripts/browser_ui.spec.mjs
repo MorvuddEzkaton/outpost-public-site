@@ -2429,23 +2429,170 @@ test("English Lite preserves the Ukrainian veteran layout and four activation st
 });
 
 
-test("English feature and inventory cards follow production layout and preserve local anchors",async ({browser})=>{
-  for(const width of [390,1440]){
+for(const width of [390,1440]){
+  test(`English purchasing and stock parity at ${width}px without JavaScript`,async ({browser})=>{
     const context=await browser.newContext({viewport:{width,height:900},javaScriptEnabled:false});
     try{
       const page=await context.newPage();
       await page.goto(origin+"/en/features");
-      await expect(page.locator("main .dense-section .dense-grid")).toHaveCount(10);
-      await expect(page.locator("main .dense-section.dark .dense-grid")).toHaveCount(3);
-      for(const id of ["sales","catalog","purchases","stock","fiscal","management","safety","modules","accounting","licensing"]){
+      await expect(page.locator("main .dense-section .dense-grid")).toHaveCount(6);
+      await expect(page.locator("main .dense-section.dark .dense-grid")).toHaveCount(1);
+      const flow=page.locator("section[aria-labelledby='purchases']");
+      await expect(flow.locator(".compact-flow article")).toHaveCount(4);
+      await expect(flow.locator(".deep-dive details")).toHaveCount(3);
+      await expect(flow.locator(".compact-flow .step-title strong")).toHaveText(["Plan","Order","Receive","Settle"]);
+      for(const label of await flow.locator(".compact-flow .step-title strong").all()) await expect(label).toHaveCSS("color","rgb(23, 40, 60)");
+      const disclosureText=["Later exchange-rate changes do not rewrite posted history.","Recommendations and manually selected quantities remain distinct.","A genuine previous advance can be used once"];
+      const disclosureListCounts=[9,5,5];
+      for(let i=0;i<3;i++){
+        const details=flow.locator("details").nth(i), summary=details.locator("summary");
+        await expect(details).not.toHaveAttribute("open","");
+        await expect(summary.locator(".disclosure-chevron")).toBeVisible();
+        if(width===1440) await expect(summary.locator(".english-expand")).toBeVisible();
+        else await expect(summary.locator(".english-expand")).toBeHidden();
+        await summary.focus();
+        await summary.press("Enter");
+        await expect(details).toHaveAttribute("open","");
+        await expect(details.locator(".detail-body")).toBeVisible();
+        await expect(details.locator(".detail-body li")).toHaveCount(disclosureListCounts[i]);
+        await expect(details).toContainText(disclosureText[i]);
+        if(width===1440) await expect(summary.locator(".english-collapse")).toBeVisible();
+        else await expect(summary.locator(".english-collapse")).toBeHidden();
+        expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+        await summary.press("Space");
+        await expect(details).not.toHaveAttribute("open","");
+        await expect(details.locator(".detail-body")).toBeHidden();
+      }
+      await expect(flow.locator('a[href="/en/purchasing"]')).toBeVisible();
+      const stock=page.locator("section[aria-labelledby='stock']");
+      await expect(stock.locator(".dense-card")).toHaveCount(6);
+      await expect(stock.locator(".dense-card h3")).toHaveText(["Stock movements","Stocktaking","Multiple local warehouses","Batches and FEFO","Customer debt","Reports and analytics"]);
+      for(let i=0;i<6;i++) await expect(stock.locator(".dense-card").nth(i).locator("li")).toHaveCount(4);
+      await expect(stock.locator('a[href="/en/inventory#inventory-tour"]')).toBeVisible();
+      await expect(stock).toContainText("the remainder stays in transit");
+      await expect(stock).toContainText("Returns restore the original batches");
+      await expect(stock).toContainText("Up to 30 saved report configurations");
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+    }finally{await context.close();}
+  });
+  test(`English catalog and fiscal parity at ${width}px without JavaScript`,async ({browser})=>{
+    const context=await browser.newContext({viewport:{width,height:900},javaScriptEnabled:false});
+    try{
+      const page=await context.newPage();
+      await page.goto(origin+"/en/features");
+      const catalog=page.locator("section[aria-labelledby='catalog']");
+      await expect(catalog.locator(".dense-card")).toHaveCount(5);
+      await expect(catalog.locator(".dense-card h3")).toHaveText(["Product cards","Bulk editing","Excel without Office","Historical data","Service cards"]);
+      await expect(catalog.locator(".dense-card li")).toHaveCount(10);
+      await expect(catalog.locator(".deep-dive details")).toHaveCount(2);
+      const fiscal=page.locator("section[aria-labelledby='fiscal']");
+      await expect(fiscal.locator("table thead th")).toHaveCount(4);
+      await expect(fiscal.locator("table tbody tr")).toHaveCount(3);
+      await expect(fiscal.locator("table tbody th")).toHaveText(["MINI-T400ME","CheckBox","Native OutPOSt PRRO"]);
+      await expect(fiscal.locator(".status-ok")).toHaveText(["Supported","Optional module","Available online"]);
+      await expect(fiscal.locator(".deep-dive details")).toHaveCount(2);
+      const tableRegion=fiscal.locator(".english-fiscal-table");
+      await tableRegion.focus();
+      await expect(tableRegion).toBeFocused();
+      if(width===390) expect(await tableRegion.evaluate(el=>el.scrollWidth>el.clientWidth)).toBe(true);
+      else expect(await tableRegion.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+      for(const section of [catalog,fiscal]){
+        for(const details of await section.locator("details").all()){
+          const summary=details.locator("summary");
+          await expect(summary.locator(".disclosure-chevron")).toBeVisible();
+          await summary.focus();
+          await summary.press("Enter");
+          await expect(details).toHaveAttribute("open","");
+          await expect(details.locator(".detail-body")).toBeVisible();
+          expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+          await summary.press("Space");
+          await expect(details).not.toHaveAttribute("open","");
+        }
+      }
+      await expect(catalog.locator(".deep-dive details").nth(0).locator("li")).toHaveCount(5);
+      await expect(catalog.locator(".deep-dive details").nth(1).locator("li")).toHaveCount(4);
+      await expect(fiscal).toContainText("Offline fiscalization and direct bank-terminal control are not claimed");
+      await expect(fiscal.locator('a[href="/prro"]')).toHaveAttribute("hreflang","uk");
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+    }finally{await context.close();}
+  });
+  test(`English sales management and safety parity at ${width}px without JavaScript`,async ({browser})=>{
+    const context=await browser.newContext({viewport:{width,height:900},javaScriptEnabled:false});
+    try{
+      const page=await context.newPage();
+      await page.goto(origin+"/en/features");
+      const sales=page.locator("section[aria-labelledby='sales']");
+      const management=page.locator("section[aria-labelledby='management']");
+      const safety=page.locator("section[aria-labelledby='safety']");
+      await expect(sales.locator(".dense-card")).toHaveCount(4);
+      await expect(sales.locator(".dense-card .micro")).toHaveText(["WORKSPACE","PAYMENT","CONTROL","RETURNS"]);
+      await expect(sales.locator(".dense-card li")).toHaveCount(11);
+      await expect(sales.locator(".deep-dive details")).toHaveCount(2);
+      for(let i=0;i<2;i++){
+        const details=sales.locator("details").nth(i), summary=details.locator("summary");
+        await expect(details.locator("li")).toHaveCount([5,4][i]);
+        await summary.focus();
+        await summary.press("Enter");
+        await expect(details).toHaveAttribute("open","");
+        await expect(details.locator(".detail-body")).toBeVisible();
+        await summary.press("Space");
+        await expect(details).not.toHaveAttribute("open","");
+      }
+      await expect(management.locator(".dense-card")).toHaveCount(6);
+      await expect(management.locator(".dense-card li")).toHaveCount(20);
+      await expect(management.locator(".contract-note")).toContainText("not tax or regulated personnel/payroll accounting");
+      await expect(management.locator('a[href="/kabinet-dyrektora"]')).toHaveAttribute("hreflang","uk");
+      await expect(safety.locator(".dense-card")).toHaveCount(4);
+      await expect(safety.locator(".dense-card li")).toHaveCount(14);
+      await expect(safety).toContainText("shop histories are not automatically merged");
+      await expect(safety).toContainText("not an Authenticode signature");
+      await expect(safety.locator('a[href="/en/offline"]')).toBeVisible();
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+    }finally{await context.close();}
+  });
+  test(`English modules accounting licensing and anchors parity at ${width}px without JavaScript`,async ({browser})=>{
+    const context=await browser.newContext({viewport:{width,height:900},javaScriptEnabled:false});
+    try{
+      const page=await context.newPage();
+      await page.goto(origin+"/en/features");
+      const modules=page.locator("section[aria-labelledby='modules']");
+      await expect(modules.locator(".dense-card")).toHaveCount(8);
+      await expect(modules.locator(".micro")).toHaveText(["MODULE 1","MODULE 2","MODULE 3","MODULE 4","MODULE 5","MODULE 6","MODULE 7","MODULE 8 · WEB / NETWORK"]);
+      await expect(modules).toContainText("not a production excise integration");
+      const accounting=page.locator("section[aria-labelledby='accounting']");
+      await expect(accounting.locator(".fact-strip>div")).toHaveCount(4);
+      await expect(accounting.locator(".fact-strip strong")).toHaveText(["Accounting v1.0.2","No separate license","Windows RC PASS","OutPOSt → Connector"]);
+      for(const label of await accounting.locator(".fact-strip strong").all()) await expect(label).toHaveCSS("color","rgb(23, 40, 60)");
+      await expect(accounting.locator(".maturity-anchor")).toContainText("Windows RC 406/406 passed");
+      await expect(accounting).toContainText("pre-release");
+      await expect(accounting).toContainText("not Authenticode-signed");
+      const licensing=page.locator("section[aria-labelledby='licensing']");
+      await expect(licensing.locator(".fact-strip>div")).toHaveCount(4);
+      await expect(licensing.locator(".fact-strip strong")).toHaveText(["UAH 2,000","Perpetual","2 years","1 PC — UAH 0"]);
+      await expect(licensing).toContainText("seven-day trial starts after first online activation");
+      await expect(licensing.locator('a[href="/en/license"]')).toBeVisible();
+      for(const id of ["purchases","fiscal","accounting","licensing"]) await expect(page.locator("#"+id)).toBeVisible();
+      for(const id of ["sales","catalog","stock","management","safety","modules"]){
         await expect(page.locator("section[aria-labelledby='"+id+"'] .dense-card")).not.toHaveCount(0);
         await expect(page.locator("#"+id)).toBeVisible();
       }
       expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+    }finally{await context.close();}
+  });
+  test(`English inventory and purchasing routes parity at ${width}px without JavaScript`,async ({browser})=>{
+    const context=await browser.newContext({viewport:{width,height:900},javaScriptEnabled:false});
+    try{
+      const page=await context.newPage();
+      await page.goto(origin+"/en/features");
       await page.goto(origin+"/en/inventory#inventory-discrepancy-example");
       await expect(page.locator("#inventory-discrepancy-example .scenario-card")).toHaveCount(3);
       await expect(page.locator("#inventory-discrepancy-example")).toContainText("Uncounted products are not automatically treated as zero");
       await page.goto(origin+"/en/purchasing");
+      await expect(page.locator("#purchase-currencies .scenario-card")).toHaveCount(3);
+      await expect(page.locator("#purchase-currencies")).toContainText("remain in UAH");
       await expect(page.locator("#partial-delivery-example .scenario-card")).toHaveCount(3);
       await expect(page.locator("#partial-delivery-example")).toContainText("The other 8 remain outstanding");
       const order=await page.locator("main section[id]").evaluateAll(els=>els.map(el=>el.id));
@@ -2453,9 +2600,10 @@ test("English feature and inventory cards follow production layout and preserve 
       expect(order.indexOf("procurement-workflow")).toBeLessThan(order.indexOf("replenishment-plan"));
       expect(order.indexOf("batch-fefo")).toBeLessThan(order.indexOf("partial-delivery-example"));
       expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
     }finally{await context.close();}
-  }
-});
+  });
+}
 
 
 test("English director gallery and support help reuse real originals and native FAQ anchors",async ({browser})=>{

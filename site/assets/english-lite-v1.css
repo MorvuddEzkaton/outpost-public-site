@@ -103,3 +103,22 @@ html[lang="en"]{scroll-behavior:auto}
 .english-support .english-expand::before{content:"Expand"}
 .english-support .english-collapse::before{content:"Collapse"}
 .english-support .disclosure-chevron::before{content:"⌄"}
+
+/* Feature disclosures: shared native English labels. */
+.english-feature-disclosures .disclosure-summary>span:first-child{min-width:0;overflow-wrap:anywhere}
+.english-feature-disclosures .english-collapse,.english-feature-disclosures details[open] .english-expand{display:none}
+.english-feature-disclosures details[open] .english-collapse{display:inline}
+.english-feature-disclosures .english-expand::before{content:"Expand"}
+.english-feature-disclosures .english-collapse::before{content:"Collapse"}
+.english-feature-disclosures .disclosure-chevron::before{content:"⌄"}
+@media(max-width:600px){.english-feature-disclosures .disclosure-label{display:none!important}.english-feature-disclosures .disclosure-summary{gap:8px}}
+
+/* The comparison table retains its native semantics; narrow screens scroll only the table. */
+.english-features .english-fiscal-table{max-width:100%;min-width:0;overflow-x:auto}
+.english-features .english-fiscal-table:focus-visible{outline:3px solid #1878ff;outline-offset:3px}
+.english-features .english-fiscal-table .compare-table{min-width:600px}
+.english-features .english-fiscal-table .compare-table tbody th{background:#fff;color:#203247;font-size:14px;letter-spacing:normal;text-transform:none}
+
+/* White cards embedded in dark sections must retain dark foreground text. */
+.english-features .dark .compact-flow .step-title strong,
+.english-features .dark .fact-strip strong{color:#17283c}
