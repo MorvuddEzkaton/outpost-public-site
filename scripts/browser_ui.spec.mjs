@@ -2387,3 +2387,28 @@ test("English workflow tours reuse localized production carousel and native orig
     }
   }
 });
+
+
+test("English interface uses the real Ukrainian tour layout and localized full-size gallery",async ({browser})=>{
+  for(const width of [390,1440]){
+    const context=await browser.newContext({viewport:{width,height:900}});
+    try{
+      const page=await context.newPage();
+      await page.goto(origin+"/en/interface",{waitUntil:"load"});
+      await expect(page.locator(".tour-intro h1")).toBeVisible();
+      await expect(page.locator("#interface-gallery .tour-section")).toHaveCount(8);
+      await expect(page.locator("#interface-gallery .tour-section.tour-reverse")).toHaveCount(4);
+      const opener=page.locator("#interface-gallery a[data-tour-gallery]").first();
+      await opener.click();
+      const modal=page.getByRole("dialog",{name:"OutPOSt screenshot gallery"});
+      await expect(modal).toBeVisible();
+      await expect(modal.locator("[data-tour-count]")).toHaveText("Screenshot 1 of 8");
+      await modal.getByRole("button",{name:"Next screenshot"}).click();
+      await expect(modal.locator("[data-tour-count]")).toHaveText("Screenshot 2 of 8");
+      await page.keyboard.press("Escape");
+      await expect(modal).not.toBeVisible();
+      await expect(opener).toBeFocused();
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+    }finally{await context.close();}
+  }
+});

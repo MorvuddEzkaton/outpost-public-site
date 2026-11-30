@@ -68,3 +68,8 @@ html[lang="en"]{scroll-behavior:auto}
 .english-lite .scenario-section .lite-intro h2{font-size:clamp(26px,3vw,40px);line-height:1.2;letter-spacing:-.025em}
 .english-lite .scenario-visual .visual-note{overflow-wrap:anywhere}
 .english-lite .feature-tour .tour-intro a{color:#b9e9ff}
+
+/* Match the UA visual tour while retaining the shared header. */
+.english-interface main#main>.tour-shell{padding-top:88px}
+.english-interface #interface-gallery{scroll-margin-top:90px}
+.english-interface .tour-media,.english-interface .tour-text{min-width:0}
