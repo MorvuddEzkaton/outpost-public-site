@@ -91,6 +91,42 @@ def test_fail_closed_inputs() -> None:
         raise AssertionError("empty payload unexpectedly passed")
 
 
+def test_notification_checkpoint_after_failed_publication() -> None:
+    current, failed, previous, older, foreign = (ch * 40 for ch in "abcde")
+    def run(sha, run_id, **changes):
+        return dict({"head_sha": sha, "id": run_id, "path": indexnow.INDEXNOW_PATH,
+                     "head_branch": "main", "event": "workflow_run", "status": "completed",
+                     "conclusion": "success"}, **changes)
+    runs = [run(current, 1), run(failed, 2, conclusion="failure"),
+            run(previous, 3), run(older, 4), run(foreign, 5),
+            run(failed, 6, event="pull_request"), run(failed, 7)]
+    checked = []
+    def actual_job(run_id):
+        checked.append(run_id)
+        return run_id in (1, 3, 4, 5)
+    base = indexnow.select_notification_base(runs, [current, failed, previous, older],
+                                             current, actual_job)
+    require(base == previous, "failed publication or skipped submit became checkpoint")
+    require(checked == [7, 3], f"unexpected candidates: {checked}")
+    # No baseline is safer than silently selecting HEAD^ or all URLs.
+    try:
+        indexnow.select_notification_base(runs, [current, failed, previous], current,
+                                          lambda _: False)
+    except indexnow.IndexNowError:
+        pass
+    else:
+        raise AssertionError("missing checkpoint did not fail closed")
+
+
+def test_notification_checkpoint_rejects_wrong_history() -> None:
+    try:
+        indexnow.select_notification_base([], ["b" * 40], "a" * 40, lambda _: True)
+    except indexnow.IndexNowError:
+        pass
+    else:
+        raise AssertionError("wrong checkout was accepted")
+
+
 def main() -> int:
     tests = (
         test_repository_key_contract,
@@ -99,6 +135,8 @@ def main() -> int:
         test_key_bootstrap_seeds_current_sitemap,
         test_payload_contract,
         test_fail_closed_inputs,
+        test_notification_checkpoint_after_failed_publication,
+        test_notification_checkpoint_rejects_wrong_history,
     )
     try:
         for test in tests:
