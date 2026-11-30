@@ -6,6 +6,7 @@ from __future__ import annotations
 from pathlib import Path
 import json
 import os
+import subprocess
 import tempfile
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -210,6 +211,56 @@ def test_stale_main_blocks_submission() -> None:
         require(not submit.called, "stale source reached IndexNow")
 
 
+def test_sitemap_membership_without_html_change() -> None:
+    base = {"site/index.html": indexnow.ORIGIN+"/", "site/old.html": indexnow.ORIGIN+"/old"}
+    current = {"site/index.html": indexnow.ORIGIN+"/", "site/new.html": indexnow.ORIGIN+"/new"}
+    require(indexnow.select_urls({"site/sitemap.xml"}, current, base) ==
+            [indexnow.ORIGIN+"/new", indexnow.ORIGIN+"/old"], "sitemap-only membership lost")
+    require(indexnow.select_urls({"site/sitemap.xml"}, current, current) == [],
+            "lastmod-only change should not resubmit unchanged URLs")
+
+
+def test_real_git_recovery_range_and_exact_head() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        def git(*args):
+            return subprocess.run(["git", *args], cwd=root, check=True,
+                                  capture_output=True, text=True).stdout.strip()
+        git("init", "-q")
+        git("config", "user.name", "Offline fixture")
+        git("config", "user.email", "fixture@example.invalid")
+        (root/"site").mkdir()
+        def write(path, text):
+            (root/"site"/path).write_text(text, encoding="utf-8")
+        def commit(message):
+            git("add", ".")
+            git("commit", "-qm", message)
+            return git("rev-parse", "HEAD")
+        sitemap = '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://outpost.com.ua/</loc></url><url><loc>https://outpost.com.ua/support</loc></url></urlset>'
+        write("sitemap.xml", sitemap)
+        write("index.html", "Old home")
+        write("support.html", "Old help")
+        base = commit("Last accepted notification")
+        write("index.html", "New home")
+        write("support.html", "New help")
+        failed = commit("Unpublished revision")
+        write("sitemap.xml", sitemap.replace("</urlset>", "<!-- date correction --></urlset>"))
+        head = commit("Corrected publication")
+        write("sitemap.xml", '<urlset><url><loc>https://outpost.com.ua/unrelated</loc></url></urlset>')
+        with patch.object(indexnow, "ROOT", root), patch.object(indexnow, "SITE", root/"site"):
+            require(indexnow.changed_public_urls(failed, head) == [], "last parent should miss recovered HTML")
+            require(indexnow.changed_public_urls(base, head) == [indexnow.ORIGIN+"/", indexnow.ORIGIN+"/support"],
+                    "recovery range lost changed public pages or read the dirty working tree")
+
+
+def test_dry_run_never_posts() -> None:
+    with patch.object(indexnow.sys, "argv", ["submit_indexnow.py", "--dry-run"]), patch.object(
+            indexnow, "changed_public_urls", return_value=[indexnow.ORIGIN+"/support"]), patch.object(
+            indexnow, "verify_live_key") as key, patch.object(indexnow, "submit") as post:
+        require(indexnow.main() == 0, "dry run failed")
+        require(not key.called and not post.called, "dry run attempted external request")
+
+
 def main() -> int:
     tests = (
         test_repository_key_contract,
@@ -223,6 +274,9 @@ def main() -> int:
         test_notification_same_sha_and_actual_step,
         test_automatic_checkpoint_context_and_stale_main,
         test_stale_main_blocks_submission,
+        test_sitemap_membership_without_html_change,
+        test_real_git_recovery_range_and_exact_head,
+        test_dry_run_never_posts,
     )
     try:
         for test in tests:

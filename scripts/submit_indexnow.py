@@ -201,11 +201,14 @@ def select_urls(
     source_to_url = dict(base_map)
     source_to_url.update(current_map)
     urls = {source_to_url[path] for path in changed_paths if path in source_to_url}
+    # A sitemap-only membership change still adds or removes a canonical URL.
+    # Ignore lastmod-only changes and ordinary shared assets.
+    urls.update(set(current_map.values()) ^ set(base_map.values()))
     return sorted(urls)
 
 
 def changed_public_urls(base: str, head: str) -> list[str]:
-    current_text = (SITE / "sitemap.xml").read_text(encoding="utf-8")
+    current_text = git_text(head, "site/sitemap.xml")
     current_map = parse_sitemap(current_text)
     base_text = git_text(base, "site/sitemap.xml")
     base_map = parse_sitemap(base_text) if base_text.strip() else {}
