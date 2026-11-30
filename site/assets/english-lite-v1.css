@@ -99,3 +99,7 @@ html[lang="en"]{scroll-behavior:auto}
 .english-support .disclosure-summary .english-collapse,.english-support details[open]>.disclosure-summary .english-expand{display:none}
 .english-support details[open]>.disclosure-summary .english-collapse{display:inline}
 @media(max-width:600px){.english-support .disclosure-summary .disclosure-label{display:none!important}.english-support .disclosure-summary{gap:8px}}
+
+.english-support .english-expand::before{content:"Expand"}
+.english-support .english-collapse::before{content:"Collapse"}
+.english-support .disclosure-chevron::before{content:"⌄"}
