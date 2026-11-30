@@ -955,7 +955,7 @@ def check_interface_screenshot_dimensions(errors: list[str]) -> None:
     # Intentional CSS preview aspect ratios remain independent of intrinsic attributes.
     for relative, minimum in (
         ("interfeis.html", 19),
-        ("en/interface.html", 8),
+        ("en/interface.html", 17),
         ("bezkoshtovna-programa-dlya-magazynu.html", 4),
     ):
         page = SITE / relative
