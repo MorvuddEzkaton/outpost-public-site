@@ -2356,3 +2356,34 @@ test("English pages share the Ukrainian navigation and footer, with real downloa
     }finally{await context.close();}
   }
 });
+
+
+test("English workflow tours reuse localized production carousel and native originals",async ({browser})=>{
+  test.setTimeout(120000);
+  for(const [route,id,count] of [["/en/offline","offline-tour",5],["/en/inventory","inventory-tour",5],["/en/purchasing","procurement-workflow",6]]){
+    for(const width of [390,1440]){
+      const context=await browser.newContext({viewport:{width,height:900}});
+      try{
+        const page=await context.newPage();
+        await page.goto(origin+route,{waitUntil:"load"});
+        await expect(page.locator(".scenario-hero .scenario-visual")).toBeVisible();
+        const tour=page.locator("#"+id),carousel=tour.locator(".live-shot-carousel");
+        await expect(tour.locator("figure.tour-shot")).toHaveCount(count);
+        await expect(carousel).toHaveAttribute("aria-roledescription","carousel");
+        await expect(tour.locator(".live-shot-counter")).toHaveText("Step 1 of "+count);
+        const next=tour.getByRole("button",{name:"Next step",exact:true});
+        await next.click();
+        await expect(tour.locator(".live-shot-counter")).toHaveText("Step 2 of "+count);
+        const current=tour.locator("figure.tour-shot:not([hidden]) a").first();
+        await current.click();
+        const modal=page.getByRole("dialog",{name:"Screenshot viewer"});
+        await expect(modal).toBeVisible();
+        await expect(modal.locator(".live-shot-dialog-count")).toHaveText("2 / "+count);
+        await modal.getByRole("button",{name:"Close viewer"}).click();
+        await expect(modal).not.toBeVisible();
+        await expect(current).toBeFocused();
+        expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth),route+" "+width).toBeLessThanOrEqual(1);
+      }finally{await context.close();}
+    }
+  }
+});

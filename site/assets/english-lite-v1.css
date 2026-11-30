@@ -62,3 +62,9 @@ html[lang="en"]{scroll-behavior:auto}
 .english-license #activation .lite-intro{max-width:none}
 
 .english-download #lite-download > .text-link{display:flex;align-items:center;min-height:44px;margin-top:8px}
+
+/* Native production scenario cards, localized diagrams and real workflow carousels. */
+.english-lite .scenario-section .lite-intro{max-width:850px}
+.english-lite .scenario-section .lite-intro h2{font-size:clamp(26px,3vw,40px);line-height:1.2;letter-spacing:-.025em}
+.english-lite .scenario-visual .visual-note{overflow-wrap:anywhere}
+.english-lite .feature-tour .tour-intro a{color:#b9e9ff}

@@ -7,6 +7,8 @@
   let modal, bigImage, modalTitle, modalCount, modalPrev, modalNext, modalClose;
   let active = null;
   const mod = (n, len) => (n % len + len) % len;
+  const en = document.documentElement.lang === "en";
+  const label = (uk, english) => en ? english : uk;
   function makeButton(label, className, text) {
     const button = document.createElement("button");
     button.type = "button"; button.className = className;
@@ -17,14 +19,14 @@
     if (modal) return !!modal.showModal;
     modal = document.createElement("dialog");
     modal.className = "live-shot-dialog";
-    modal.setAttribute("aria-label", "Перегляд скріншотів");
+    modal.setAttribute("aria-label", label("Перегляд скріншотів", "Screenshot viewer"));
     const shell = document.createElement("div");
     shell.className = "live-shot-dialog-inner";
     const bar = document.createElement("div");
     bar.className = "live-shot-dialog-toolbar";
     modalTitle = document.createElement("p"); modalTitle.className = "live-shot-dialog-title";
     modalCount = document.createElement("span"); modalCount.className = "live-shot-dialog-count";
-    modalClose = makeButton("Закрити перегляд", "live-shot-dialog-close", "Закрити ×");
+    modalClose = makeButton(label("Закрити перегляд", "Close viewer"), "live-shot-dialog-close", label("Закрити ×", "Close ×"));
     // Balanced toolbar: the current screenshot title remains visually centered
     // regardless of counter or close-button width (shared across all galleries).
     const rightControls = document.createElement("div");
@@ -32,9 +34,9 @@
     rightControls.append(modalCount, modalClose);
     bar.append(modalTitle, rightControls);
     const stage = document.createElement("div"); stage.className = "live-shot-dialog-stage";
-    modalPrev = makeButton("Попередній скріншот", "live-shot-modal-prev", "←");
+    modalPrev = makeButton(label("Попередній скріншот", "Previous screenshot"), "live-shot-modal-prev", "←");
     bigImage = document.createElement("img"); bigImage.alt = "";
-    modalNext = makeButton("Наступний скріншот", "live-shot-modal-next", "→");
+    modalNext = makeButton(label("Наступний скріншот", "Next screenshot"), "live-shot-modal-next", "→");
     stage.append(modalPrev, bigImage, modalNext);
     shell.append(bar, stage); modal.append(shell); document.body.append(modal);
     modalClose.addEventListener("click", () => modal.close());
@@ -77,14 +79,14 @@
       const link = slide.querySelector("a:has(img)");
       const img = link?.querySelector("img");
       return {url: link?.getAttribute("href") || img?.src || "",
-        alt: img?.getAttribute("alt") || "Скріншот OutPOSt",
-        title: slide.querySelector("h3,h4")?.textContent || "Скріншот OutPOSt"};
+        alt: img?.getAttribute("alt") || label("Скріншот OutPOSt", "OutPOSt screenshot"),
+        title: slide.querySelector("h3,h4")?.textContent || label("Скріншот OutPOSt", "OutPOSt screenshot")};
     });
     const wrapper = document.createElement("div");
     wrapper.className = "live-shot-carousel";
     wrapper.tabIndex = 0;
     wrapper.setAttribute("role", "region");
-    wrapper.setAttribute("aria-roledescription", "карусель");
+    wrapper.setAttribute("aria-roledescription", label("карусель", "carousel"));
     const heading = track.closest(".debt-story-chapter")?.querySelector("h3") ||
                     track.closest(".feature-tour")?.querySelector(".tour-intro h2");
     if (heading) {
@@ -92,19 +94,19 @@
       wrapper.setAttribute("aria-labelledby", heading.id);
     }
     const actions = document.createElement("div"); actions.className = "live-shot-controls";
-    const prev = makeButton("Попередній крок", "live-shot-prev", "←");
+    const prev = makeButton(label("Попередній крок", "Previous step"), "live-shot-prev", "←");
     const counter = document.createElement("span"); counter.className = "live-shot-counter";
     counter.setAttribute("role", "status"); counter.setAttribute("aria-live", "polite");
-    const next = makeButton("Наступний крок", "live-shot-next", "→");
+    const next = makeButton(label("Наступний крок", "Next step"), "live-shot-next", "→");
     actions.append(prev, counter, next);
     const isSingleStage = !!track.closest(".debt-single-slider, .single-shot-slider");
     const dots = !isSingleStage && slides.length > 1 ? document.createElement("div") : null;
     if (dots) {
       dots.className = "live-shot-dots";
-      dots.setAttribute("role", "group"); dots.setAttribute("aria-label", "Вибір кроку");
+      dots.setAttribute("role", "group"); dots.setAttribute("aria-label", label("Вибір кроку", "Choose step"));
     }
     const buttons = dots ? slides.map((slide, i) => {
-      const b = makeButton("Крок " + (i + 1) + ": " + records[i].title,
+      const b = makeButton(label("Крок ", "Step ") + (i + 1) + ": " + records[i].title,
         "live-shot-dot", String(i + 1));
       b.addEventListener("click", () => show(i));
       dots.append(b); return b;
@@ -131,10 +133,10 @@
         slide.setAttribute("aria-hidden", shown ? "false" : "true");
       });
       if (slides.length > 1) {
-        counter.textContent = "Крок " + (current + 1) + " із " + slides.length;
+        counter.textContent = label("Крок ", "Step ") + (current + 1) + label(" із ", " of ") + slides.length;
         buttons.forEach((button, i) => {
           button.setAttribute("aria-current", i === current ? "step" : "false");
-          if (i === current) button.title = "Поточний крок";
+          if (i === current) button.title = label("Поточний крок", "Current step");
           else button.removeAttribute("title");
         });
         prev.disabled = current === 0; next.disabled = current === slides.length - 1;
