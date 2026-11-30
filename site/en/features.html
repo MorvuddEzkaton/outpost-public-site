@@ -37,6 +37,136 @@
 <section class="dense-section soft" aria-labelledby="modules"><div class="shell"><div class="dense-head"><div><div class="eyebrow light">08 · OPTIONAL MODULES</div><h2 id="modules">Eight optional workflows</h2></div><p>Modules remain separate workspaces. Use only those that the shop needs in daily operation.</p></div><div class="dense-grid"><article class="dense-card"><span class="micro">MODULE 1</span><h3>Supplier orders</h3><p>Drafts, dispatch, expected delivery date, editing before dispatch and partial receipt at the actual price.</p></article><article class="dense-card"><span class="micro">MODULE 2</span><h3>Automated replenishment</h3><p>Demand, lead time, safety stock, min/max, reorder point, pack size, budget and one draft per supplier.</p></article><article class="dense-card"><span class="micro">MODULE 3</span><h3>Multiple local warehouses</h3><p>Draft → dispatch → partial receipt. Unreceived quantities stay in transit; every step retains history.</p></article><article class="dense-card"><span class="micro">MODULE 4</span><h3>Promotions and loyalty</h3><p>Rules by product/category and customer group, promo codes, bonuses, returns and net promotion statistics.</p><p><a href="/avtomatyzatsiya-rozdribnoi-torgivli#loyalty-tour" hreflang="uk">Six real promotion and bonus screens (Ukrainian) →</a></p></article><article class="dense-card"><span class="micro">MODULE 5</span><h3>Price tags and labels</h3><p>Batch printing, Code128, templates, a WPF editor, undo/redo, calibration and JSON import/export.</p><p><a href="/tsinnyky-ta-etyketky" hreflang="uk">Real screens and full workflow (Ukrainian) →</a></p></article><article class="dense-card"><span class="micro">MODULE 6</span><h3>Batches, expiry and FEFO</h3><p>Registry and reconciliation, automatic batch creation from purchases, FEFO sales, returns to original batches, explicit batch transfers between local warehouses and specific batch write-offs.</p></article><article class="dense-card"><span class="micro">MODULE 7</span><h3>Advanced analytics</h3><p>Overview, products, categories, ABC and stock; periods, filters, returns, saved reports, drill-down and CSV.</p></article><article class="dense-card"><span class="micro">MODULE 8 · WEB / NETWORK</span><h3>Web cabinet and network</h3><p>Optional read-only web overview of aggregate shop status, distinct from the local director workspace in Windows.</p></article></div><p class="contract-note">eExcise/XTrace is an optional read-only Sandbox workflow, not a production excise integration.</p><p class="english-section-links"><a class="btn btn-primary btn-compact" href="/modules" hreflang="uk">Full module details (Ukrainian) →</a></p></div></section>
 <section class="dense-section dark" aria-labelledby="accounting"><p class="maturity-anchor">OutPOSt Accounting v1.0.2 is available for Windows as a pre-release; Windows RC 406/406 passed. The installer is not Authenticode-signed.</p><div class="shell"><div class="dense-head"><div><div class="eyebrow">09 · SEPARATE APPLICATION</div><h2 id="accounting">Separate Accounting pre-release</h2></div><p>The separate financial workspace covers documents, bank, cash, stock, inventory, assets, payroll, budgets, analytics and month-end control. The available Windows installer passed Windows RC 406/406; real-data acceptance on the target PC is separate.</p></div><div class="fact-strip"><div><span>Download</span><strong>Accounting v1.0.2</strong><small>Windows · x86 · .NET 4.8</small></div><div><span>Package</span><strong>No separate license</strong><small>Included in OutPOSt</small></div><div><span>Status</span><strong>Windows RC PASS</strong><small>Pre-release · unsigned installer</small></div><div><span>Connection</span><strong>OutPOSt → Connector</strong><small>Controlled channel</small></div></div><p class="english-section-links"><a class="btn btn-primary" href="/buhgalteriya" hreflang="uk">Accounting details (Ukrainian) →</a></p></div><div class="contract-note"><strong>Accounting scope.</strong> Included in the main package without a separate license and installed using a separate Windows installer. Controlled connector import is not a claim of universal statutory accounting compliance.</div></section>
 <section class="dense-section" aria-labelledby="licensing"><div class="shell"><div class="dense-head"><div><div class="eyebrow light">10 · GETTING STARTED</div><h2 id="licensing">License, interface and getting started</h2></div><p>Full Retail costs UAH 2,000 once per working PC, with a perpetual license and two years of technical support. Additional PCs require separate activation; six or more PCs have individually arranged terms. Connect an issued license in Settings → License with password or email code, without the browser. <a href="/en/license">Full license terms →</a></p></div><div class="fact-strip"><div><span>Price</span><strong>UAH 2,000</strong><small>One-time payment</small></div><div><span>Term</span><strong>Perpetual</strong><small>No expiry</small></div><div><span>Support</span><strong>2 years</strong><small>Included in the price</small></div><div><span>Veterans (UBD)</span><strong>1 PC — UAH 0</strong><small>Eligible Ukrainian UBD holders after verification</small></div></div><p class="contract-note">The seven-day trial starts after first online activation. Free Lite is a separate edition for one user and one stock location, with no registration or time limit and without printing, fiscalization or online modules. Interface and help are available in Ukrainian, Russian and English.</p><p class="english-section-links"><a href="/en/lite">Free Lite edition details</a> · <a href="/en/interface">Interface and help</a></p></div></section>
+<section class="dense-section soft seo-depth-section" id="technical-depth" aria-labelledby="technical-depth-title"><div class="shell"><div class="dense-head"><div><div class="eyebrow light">DETAILED FUNCTIONALITY</div><h2 id="technical-depth-title">Full technical feature list — without losing the details.</h2></div><p>Explore the practical capabilities of OutPOSt in detail. Sections are collapsed by default so you can open the workflow you need without unnecessary scrolling.</p></div><div class="deep-dive seo-deep-dive english-feature-disclosures">
+<details><summary class="disclosure-summary"><span>Sales, receipts and cashier workflow</span><span class="disclosure-affordance" aria-hidden="true"><span class="disclosure-label english-expand"></span><span class="disclosure-label english-collapse"></span><span class="disclosure-chevron"></span></span></summary><div class="detail-body"><ul>
+<li>Find products by exact barcode, internal code or name; fuzzy search accounts for common typing errors, spaces and hyphens.</li>
+<li>When a barcode is deliberately shared by several products, the operator chooses the correct item instead of adding an arbitrary match.</li>
+<li>Keep multiple unfinished receipts open and switch between them using Ctrl+Tab or Ctrl+1–9.</li>
+<li>For weighted products, focus moves to the quantity field; Enter confirms the weight and returns focus to scanning.</li>
+<li>Record cash, card, mixed payments and credit sales to a selected customer.</li>
+<li>For cash payments, the program shows the amount received and change; partial payment can be recorded alongside outstanding debt.</li>
+<li>Discounts depend on user permissions and must not bypass the minimum permitted product price.</li>
+<li>Four configurable quick products can be added without searching the catalog.</li>
+<li>Full and partial returns link to the original sale, control the available quantity and retain separate history.</li>
+<li>Older non-fiscalized or incorrectly rounded transactions use controlled repair and recovery workflows rather than manual rewriting of history.</li>
+</ul></div></details>
+<details><summary class="disclosure-summary"><span>Products, barcodes, prices and bulk changes</span><span class="disclosure-affordance" aria-hidden="true"><span class="disclosure-label english-expand"></span><span class="disclosure-label english-collapse"></span><span class="disclosure-chevron"></span></span></summary><div class="detail-body"><ul>
+<li>Product records retain internal code, name, unit, group, active state, cost, retail price and minimum price.</li>
+<li>A product can have multiple barcodes; deactivating it does not delete historical data.</li>
+<li>MINI-T400ME tax group 1–5 can be stored on the product or inherited from the category rule.</li>
+<li>Desired minimum stock is monitored; low, zero and negative balances can be highlighted separately.</li>
+<li>Bulk editing handles up to 10,000 products with a before-and-after preview.</li>
+<li>Batch changes include group, unit, active state, tax group, prefixes, suffixes and name fragments.</li>
+<li>Set exact prices, adjust prices by percentage or UAH, or calculate markup from cost.</li>
+<li>New retail prices can use UAH rounding steps of 0.01 / 0.05 / 0.10 / 0.25 / 0.50 / 1.00.</li>
+<li>XLSX import/export does not require Microsoft Office; ambiguous rows must be stopped rather than applied arbitrarily.</li>
+<li>Historical Client-Shop imports are separated from current operations so older data does not appear as new documents.</li>
+</ul></div></details>
+<details><summary class="disclosure-summary"><span>Purchasing, suppliers and supplier debt</span><span class="disclosure-affordance" aria-hidden="true"><span class="disclosure-label english-expand"></span><span class="disclosure-label english-collapse"></span><span class="disclosure-chevron"></span></span></summary><div class="detail-body"><ul>
+<li>Purchases use sessions: a draft does not change stock, while posting creates actual stock movements.</li>
+<li>A session retains supplier, products, quantities, document currency and exchange rate, UAH cost, new prices and related financial settlement.</li>
+<li>Set the purchase currency for the supplier and adjust it while editing; new suppliers default to UAH.</li>
+<li>Mobile and tablet online purchasing supports currency prices; update the shop application and transfer reference data before sending such sessions.</li>
+<li>Purchase and payment totals are compared in canonical kopecks, including correct rounding at fractional-kopeck boundaries.</li>
+<li>After posting, review price increases and decreases and work with the last added item without searching again.</li>
+<li>Reversing a posted purchase requires permission and must consistently reverse the stock movements it created.</li>
+<li>Full, partial or deferred supplier payment is linked to the purchase; unpaid amounts remain debt.</li>
+<li>A supplier has its own record, transaction history and active/inactive state without deleting previous documents.</li>
+<li>After posting a purchase, MINI-T400ME can check the products in that session and offer controlled synchronization.</li>
+</ul></div></details>
+<details><summary class="disclosure-summary"><span>Stock, movements and stocktaking</span><span class="disclosure-affordance" aria-hidden="true"><span class="disclosure-label english-expand"></span><span class="disclosure-label english-collapse"></span><span class="disclosure-chevron"></span></span></summary><div class="detail-body"><ul>
+<li>Sales, purchases, returns, write-offs, stocktake adjustments, their reversals and internal transfers are separate stock movement types.</li>
+<li>View current stock with the complete product transaction history; negative-stock audits explain causes using movement history.</li>
+<li>Stocktaking supports Unicode search and combined filters. Filters change visibility only; hidden counted items are not lost when posting.</li>
+<li>Cancelling a posted stocktake creates atomic reverse movements with reason, user and time; later sales and receipts are not erased.</li>
+<li>A cancelled stocktake can return to draft for corrections or further counting and reposting. Dependent newer stocktakes and unsafe negative stock block invalid reposting.</li>
+<li>Multiple warehouses operate within one local database: draft, dispatch and partial receipt; the unreceived quantity stays in transit.</li>
+<li>Batch records retain purchase source, supplier, actual price, expiry and history. New purchases can create batches automatically, FEFO controls sales, returns restore original batches, and transfers and write-offs can use specific batches.</li>
+<li>Stocktaking of specific batches and identification of physical packages are not presented as completed workflows.</li>
+</ul></div></details>
+<details><summary class="disclosure-summary"><span>Customers, credit sales and repayments</span><span class="disclosure-affordance" aria-hidden="true"><span class="disclosure-label english-expand"></span><span class="disclosure-label english-collapse"></span><span class="disclosure-chevron"></span></span></summary><div class="detail-body"><ul>
+<li>Customer records retain contact information, permission for credit sales, outstanding debt and settlement history.</li>
+<li>A credit sale retains purchased items, date and time, amount and its link to the customer.</li>
+<li>Repayment may be full or partial without removing previous sales and payment history.</li>
+<li>A customer credit limit can prevent new debt from silently exceeding the agreed amount.</li>
+<li>Debt write-off is a separate controlled action, not simple deletion of a record.</li>
+<li>Credit sales remain part of checkout and inventory accounting so stock movement stays linked to customer debt.</li>
+</ul></div></details>
+<details><summary class="disclosure-summary"><span>Finance, shifts, reports and analytics</span><span class="disclosure-affordance" aria-hidden="true"><span class="disclosure-label english-expand"></span><span class="disclosure-label english-collapse"></span><span class="disclosure-chevron"></span></span></summary><div class="detail-body"><ul>
+<li>A cash shift records opening balance, receipts, payouts and expected cash; the next shift can carry forward the previous actual balance.</li>
+<li>Basic reports cover sales, receipt count, average receipt value, profit, stock valuation, debt and returns.</li>
+<li>Advanced analytics has five linked areas: Overview, Products, Categories, ABC and Stock.</li>
+<li>Net revenue and historical gross profit account for posted returns by return date; inactive products retain history.</li>
+<li>Choose calendar periods or custom date ranges, with comparisons against an equal preceding period.</li>
+<li>Filter by category/subcategory, warehouse, cash desk, operator, active state and weighted items; Unicode search uses name, code, SKU or barcode.</li>
+<li>ABC basis and thresholds are configurable; search and status filters do not reclassify products.</li>
+<li>Up to 30 named report configurations per user retain columns, order, widths and sorting; CSV matches the current view and protects against formula injection.</li>
+<li>The local director workspace provides separate director views, charts and comparisons, but does not reconstruct current stock or debt for an arbitrary past date.</li>
+</ul></div></details>
+<details><summary class="disclosure-summary"><span>PRRO, CheckBox and MINI-T400ME</span><span class="disclosure-affordance" aria-hidden="true"><span class="disclosure-label english-expand"></span><span class="disclosure-label english-collapse"></span><span class="disclosure-chevron"></span></span></summary><div class="detail-body"><ul>
+<li>MINI-T400ME is a hardware fiscal register with direct USB/COM communication: product database reading, price and product control, sales, returns and X/Z reports.</li>
+<li>After writing a MINI-T400ME product record, OutPOSt can read it back and check code, price, weighted-item flag and tax group.</li>
+<li>After an uncertain hardware result, check the actual device state before repeating a command.</li>
+<li>CheckBox is a separate optional PRRO workflow with fiscal sales, returns, document queue and recovery.</li>
+<li>Native online Ukrainian tax-service PRRO is integrated into the full Windows application: six-step wizard, file-based qualified electronic signature, background receipt and return transmission, history, X/Z reports and uncertain-result reconciliation. Offline fiscalization and excise-goods operations are not claimed.</li>
+<li>The three fiscal workflows remain independent so one provider's problem does not mix states with another.</li>
+</ul></div></details>
+<details><summary class="disclosure-summary"><span>Interface, permissions, languages and help</span><span class="disclosure-affordance" aria-hidden="true"><span class="disclosure-label english-expand"></span><span class="disclosure-label english-collapse"></span><span class="disclosure-chevron"></span></span></summary><div class="detail-body"><ul>
+<li>Main checkout workflows are optimized for Enter, Esc, function keys and correct focus without constant mouse use.</li>
+<li>Separate permissions control discounts, purchase reversal, Excel import/export and data transfer.</li>
+<li>Users can personalize the main menu, but hiding items does not override access permissions.</li>
+<li>Light, dark and high-contrast themes, accent colors, text size and weight and remembered layouts make the workspace configurable.</li>
+<li>Tables remember column widths and order; windows remember size and position.</li>
+<li>Ukrainian remains the primary language; alternative localizations do not rewrite product names or documents.</li>
+<li>F1 opens cashier help; searchable help includes dozens of step-by-step topics for daily and emergency workflows.</li>
+</ul></div></details>
+<details><summary class="disclosure-summary"><span>Backups, diagnostics and recovery</span><span class="disclosure-affordance" aria-hidden="true"><span class="disclosure-label english-expand"></span><span class="disclosure-label english-collapse"></span><span class="disclosure-chevron"></span></span></summary><div class="detail-body"><ul>
+<li>The working SQLite database is separate from Program Files so normal application updates should not erase the shop.</li>
+<li>Automatic local and manual backups can be saved to another drive or network folder; Google Drive is optional.</li>
+<li>Verified backups use integrity checks and hashes; potentially risky repairs create a separate protective backup first.</li>
+<li>Normal shutdown includes a WAL checkpoint and updating the final backup as applicable; backup and update workflows remain separate.</li>
+<li>System diagnostics check SQLite integrity, foreign keys, working paths, queues and other technical states.</li>
+<li>Self-Test runs in an isolated environment and must not use the working shop database.</li>
+<li>The support package gathers technical information without products, customers, PINs, secrets or the full working SQLite database.</li>
+</ul></div></details>
+<details><summary class="disclosure-summary"><span>Optional modules and ecosystem development</span><span class="disclosure-affordance" aria-hidden="true"><span class="disclosure-label english-expand"></span><span class="disclosure-label english-collapse"></span><span class="disclosure-chevron"></span></span></summary><div class="detail-body"><ul>
+<li>Supplier orders: editable drafts, expected delivery, partial receipt, actual price, deviation reason and duplicate controls.</li>
+<li>Replenishment: demand history of 1–365 days, lead time, safety stock, min/max, reorder point, pack size, budget and supplier drafts.</li>
+<li>Multiple local warehouses: transfer registry, draft, dispatch, partial receipt, goods in transit and action history.</li>
+<li>Promotions and loyalty: product/category and customer-group rules, promo codes, one best applicable promotion or manual discount, bonuses, returns and statistics.</li>
+<li>Price tags and labels: batch printing, Code128, custom WPF editor, standard and custom layouts, undo/redo, calibration and JSON import/export.</li>
+<li>Batches and expiry: registry, purchase source, reconciliation and history, automatic batch creation, FEFO sales, original-batch returns, explicit batch transfers and specific-batch write-offs.</li>
+<li>Advanced analytics: five sections, periods and comparisons, returns, ABC, risk thresholds, up to 30 saved configurations and CSV.</li>
+<li>The optional web cabinet/network workflow remains local-first and read-only for aggregate status; the local director workspace is separate inside Windows.</li>
+<li>OutPOSt Accounting is included in the main package without a separate module license. The separate Windows installer passed Windows RC but is not Authenticode-signed.</li>
+<li><a href="/eakcyz" hreflang="uk">eExcise/XTrace (Ukrainian)</a> has an optional read-only Sandbox workflow for controlled reading of economic operators, objects and reference data, and individual electronic-mark checks; production and write operations are blocked.</li>
+</ul></div></details>
+<details><summary class="disclosure-summary"><span>License, trial and updates</span><span class="disclosure-affordance" aria-hidden="true"><span class="disclosure-label english-expand"></span><span class="disclosure-label english-collapse"></span><span class="disclosure-chevron"></span></span></summary><div class="detail-body"><ul>
+<li>Activate the seven-day trial in Settings → License → Activate trial. First activation requires internet; offline operation is possible afterward. Seven days run from first activation on that PC; reinstalling does not reset the period.</li>
+<li>When the trial expires, new business operations require license activation. Data is not deleted: login, viewing, history, reprinting, export and backups remain available; an already-open local shift can be closed. Existing perpetual licenses continue working.</li>
+<li>The current commercial model is one full perpetual license per working PC without Standard/Pro tiers.</li>
+<li>The license costs UAH 2,000 once and includes two years of technical support and assistance.</li>
+<li>Each additional PC requires a separate license; six or more working PCs have individually arranged discounted terms.</li>
+<li>Eligible Ukrainian war veterans with valid UBD credentials may receive one full license for one PC free of charge after verification.</li>
+<li>The license is verified locally on the PC; the publisher's private keys are not included in the client build.</li>
+<li>After two years of support, the activated program does not stop working: support duration is not license duration.</li>
+</ul></div></details>
+<details><summary class="disclosure-summary"><span>Local director workspace, payroll and web workflow</span><span class="disclosure-affordance" aria-hidden="true"><span class="disclosure-label english-expand"></span><span class="disclosure-label english-collapse"></span><span class="disclosure-chevron"></span></span></summary><div class="detail-body"><ul>
+<li>The local director workspace runs inside Windows and is available only to the active chief administrator, with permission rechecks for reading, export and changes.</li>
+<li>Ten sections cover overview, trends, products, categories, cashiers, shifts, stock risks, debt, payroll and local network status.</li>
+<li>Payroll terms belong to profiles: rates, percentages, progressive bands, targets, bonuses, deductions, advances and limits. Working time is based on cash shifts.</li>
+<li>Cashier self-payment is disabled by default. When enabled, calculation, CashOut, audit and accounting event are recorded atomically; duplicates, insufficient cash and stale sources are blocked.</li>
+<li>This is managerial calculation, not tax or regulated personnel payroll. Taxes, sick leave, holidays and statutory overtime are not calculated by this function.</li>
+<li>The separate optional web cabinet/network workflow remains local-first: background exchange transmits only aggregate status and alerts; the local SQLite database is not directly exposed to the internet.</li>
+<li>Raw receipts, user PINs, fiscal secrets and the complete shop database must not be sent through this web workflow; device access can be revoked without stopping local sales.</li>
+</ul></div></details>
+<details><summary class="disclosure-summary"><span>Monetary precision and critical change controls</span><span class="disclosure-affordance" aria-hidden="true"><span class="disclosure-label english-expand"></span><span class="disclosure-label english-collapse"></span><span class="disclosure-chevron"></span></span></summary><div class="detail-body"><ul>
+<li>Critical monetary workflows use canonical kopecks so rounding-boundary values do not differ between documents and payments.</li>
+<li>Weighted-item line totals are calculated to the kopeck independently of catalog price rounding rules.</li>
+<li>Risky data repair first prepares a preview, verified backup and invariants that must remain unchanged.</li>
+<li>If post-write verification detects a mismatch, the transaction must roll back instead of leaving a partly repaired document.</li>
+<li>Administrator actions that change critical state are audited with operation context.</li>
+</ul></div></details></div></div><p class="seo-parity-note">The detailed list is retained deliberately so the redesign does not turn the features page into a short advertising overview.</p></section>
 <section class="dense-section" aria-labelledby="start-title"><div class="shell"><div class="lite-intro"><h2 id="start-title">Try on your own Windows PC</h2><div class="english-editorial-copy"><p>Use the official download guide, review the checksum, and test on a copy before adopting Retail in a working shop. For a simple free local workflow, choose Lite.</p><p><a href="/en/download">Official downloads</a> · <a href="/en/support">English support</a> · <a href="/en/interface">Real interface screenshots</a></p></div></div></div></section>
 </main>
 <footer class="footer"><div class="shell footer-grid footer-grid-real">
