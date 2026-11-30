@@ -2486,6 +2486,12 @@ for(const width of [390,1440]){
     try{
       const page=await context.newPage();
       await page.goto(origin+"/en/features");
+      const hero=page.locator(".page-hero-features");
+      await expect(hero.locator(".hero-buttons a")).toHaveCount(3);
+      await expect(hero.locator(".hero-buttons a")).toHaveText(["Download and try Retail","License — UAH 2,000","Application screenshots →"]);
+      await expect(hero.locator(".feature-screen img")).toHaveAttribute("src","/assets/screenshots/02410/sales.webp");
+      await expect(page.locator(".lite-note h2")).toHaveText("OutPOSt Lite — free for everyone");
+      await expect(page.locator(".lite-note a")).toHaveAttribute("href","/en/lite");
       await expect(page.locator("main .dense-section .dense-grid")).toHaveCount(6);
       await expect(page.locator("main .dense-section.dark .dense-grid")).toHaveCount(1);
       const flow=page.locator("section[aria-labelledby='purchases']");
