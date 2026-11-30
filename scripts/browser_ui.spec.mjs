@@ -2389,6 +2389,57 @@ test("English workflow tours reuse localized production carousel and native orig
 });
 
 
+for(const width of [390,1440]){
+  test(`English Features seven-screen carousel at ${width}px`,async ({browser})=>{
+    const context=await browser.newContext({viewport:{width,height:900}});
+    try{
+      const page=await context.newPage();
+      await page.goto(origin+"/features");
+      const source=await page.locator(".feature-tour.single-shot-slider .tour-shot img").evaluateAll(els=>els.map(el=>el.getAttribute("src")));
+      expect(source).toHaveLength(7);
+      await page.goto(origin+"/en/features",{waitUntil:"load"});
+      const tour=page.locator("#features-real-ui"), carousel=tour.locator(".live-shot-carousel");
+      const figures=tour.locator(".tour-shot"), counter=tour.locator(".live-shot-counter");
+      await expect(figures).toHaveCount(7);
+      expect(await figures.locator("img").evaluateAll(els=>els.map(el=>el.getAttribute("src")))).toEqual(source);
+      await expect(carousel).toHaveAttribute("aria-roledescription","carousel");
+      await expect(tour).toContainText("not the latest English UI");
+      for(let i=0;i<7;i++){
+        await expect(counter).toHaveText("Step "+(i+1)+" of 7");
+        const current=figures.nth(i);
+        const img=current.locator("img");
+        await img.scrollIntoViewIfNeeded();
+        await expect.poll(()=>img.evaluate(el=>el.complete&&el.naturalWidth>0)).toBe(true);
+        await expect(current.locator("a:has(img)")).toHaveAttribute("href",source[i]);
+        if(i<6)await tour.getByRole("button",{name:"Next step",exact:true}).click();
+      }
+      const opener=figures.nth(6).locator("a:has(img)");
+      await opener.click();
+      const modal=page.getByRole("dialog",{name:"Screenshot viewer"});
+      await expect(modal).toBeVisible();
+      await expect(modal.locator(".live-shot-dialog-count")).toHaveText("7 / 7");
+      await modal.getByRole("button",{name:"Close viewer"}).click();
+      await expect(modal).not.toBeVisible();
+      await expect(opener).toBeFocused();
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+    }finally{await context.close();}
+  });
+}
+test("English Features gallery retains seven native image links without JavaScript",async ({browser})=>{
+  const context=await browser.newContext({viewport:{width:390,height:900},javaScriptEnabled:false});
+  try{
+    const page=await context.newPage();
+    await page.goto(origin+"/en/features");
+    const tour=page.locator("#features-real-ui");
+    await expect(tour.locator(".tour-shot")).toHaveCount(7);
+    for(const opener of await tour.locator(".tour-shot a:has(img)").all()){
+      await expect(opener).toBeVisible();
+      expect(await opener.getAttribute("href")).toMatch(/^\/assets\/screenshots\//);
+    }
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+  }finally{await context.close();}
+});
+
 test("English interface uses the real Ukrainian tour layout and localized full-size gallery",async ({browser})=>{
   for(const width of [390,1440]){
     const context=await browser.newContext({viewport:{width,height:900}});
