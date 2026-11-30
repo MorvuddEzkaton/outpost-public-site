@@ -2435,9 +2435,15 @@ test("English feature and inventory cards follow production layout and preserve 
     try{
       const page=await context.newPage();
       await page.goto(origin+"/en/features");
-      await expect(page.locator("main .dense-section .dense-grid")).toHaveCount(10);
-      await expect(page.locator("main .dense-section.dark .dense-grid")).toHaveCount(3);
-      for(const id of ["sales","catalog","purchases","stock","fiscal","management","safety","modules","accounting","licensing"]){
+      await expect(page.locator("main .dense-section .dense-grid")).toHaveCount(9);
+      await expect(page.locator("main .dense-section.dark .dense-grid")).toHaveCount(2);
+      const flow=page.locator("section[aria-labelledby='purchases']");
+      await expect(flow.locator(".compact-flow article")).toHaveCount(4);
+      await expect(flow.locator(".deep-dive details")).toHaveCount(3);
+      await flow.locator("summary").first().click();
+      await expect(flow.locator("details").first()).toHaveAttribute("open","");
+      await expect(flow.locator("details").first()).toContainText("Later exchange-rate changes do not rewrite posted history.");
+      for(const id of ["sales","catalog","stock","fiscal","management","safety","modules","accounting","licensing"]){
         await expect(page.locator("section[aria-labelledby='"+id+"'] .dense-card")).not.toHaveCount(0);
         await expect(page.locator("#"+id)).toBeVisible();
       }
@@ -2446,6 +2452,8 @@ test("English feature and inventory cards follow production layout and preserve 
       await expect(page.locator("#inventory-discrepancy-example .scenario-card")).toHaveCount(3);
       await expect(page.locator("#inventory-discrepancy-example")).toContainText("Uncounted products are not automatically treated as zero");
       await page.goto(origin+"/en/purchasing");
+      await expect(page.locator("#purchase-currencies .scenario-card")).toHaveCount(3);
+      await expect(page.locator("#purchase-currencies")).toContainText("remain in UAH");
       await expect(page.locator("#partial-delivery-example .scenario-card")).toHaveCount(3);
       await expect(page.locator("#partial-delivery-example")).toContainText("The other 8 remain outstanding");
       const order=await page.locator("main section[id]").evaluateAll(els=>els.map(el=>el.id));

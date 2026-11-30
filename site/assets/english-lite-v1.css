@@ -103,3 +103,12 @@ html[lang="en"]{scroll-behavior:auto}
 .english-support .english-expand::before{content:"Expand"}
 .english-support .english-collapse::before{content:"Collapse"}
 .english-support .disclosure-chevron::before{content:"⌄"}
+
+/* Purchasing disclosure: original compact flow and native English labels. */
+.english-purchase-disclosures .disclosure-summary>span:first-child{min-width:0;overflow-wrap:anywhere}
+.english-purchase-disclosures .english-collapse,.english-purchase-disclosures details[open] .english-expand{display:none}
+.english-purchase-disclosures details[open] .english-collapse{display:inline}
+.english-purchase-disclosures .english-expand::before{content:"Expand"}
+.english-purchase-disclosures .english-collapse::before{content:"Collapse"}
+.english-purchase-disclosures .disclosure-chevron::before{content:"⌄"}
+@media(max-width:600px){.english-purchase-disclosures .disclosure-label{display:none!important}.english-purchase-disclosures .disclosure-summary{gap:8px}}
