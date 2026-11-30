@@ -2427,3 +2427,32 @@ test("English Lite preserves the Ukrainian veteran layout and four activation st
     expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
   }finally{await context.close();}
 });
+
+
+test("English feature and inventory cards follow production layout and preserve local anchors",async ({browser})=>{
+  for(const width of [390,1440]){
+    const context=await browser.newContext({viewport:{width,height:900},javaScriptEnabled:false});
+    try{
+      const page=await context.newPage();
+      await page.goto(origin+"/en/features");
+      await expect(page.locator("main .dense-section .dense-grid")).toHaveCount(10);
+      await expect(page.locator("main .dense-section.dark .dense-grid")).toHaveCount(3);
+      for(const id of ["sales","catalog","purchases","stock","fiscal","management","safety","modules","accounting","licensing"]){
+        await expect(page.locator("section[aria-labelledby='"+id+"'] .dense-card")).not.toHaveCount(0);
+        await expect(page.locator("#"+id)).toBeVisible();
+      }
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+      await page.goto(origin+"/en/inventory#inventory-discrepancy-example");
+      await expect(page.locator("#inventory-discrepancy-example .scenario-card")).toHaveCount(3);
+      await expect(page.locator("#inventory-discrepancy-example")).toContainText("Uncounted products are not automatically treated as zero");
+      await page.goto(origin+"/en/purchasing");
+      await expect(page.locator("#partial-delivery-example .scenario-card")).toHaveCount(3);
+      await expect(page.locator("#partial-delivery-example")).toContainText("The other 8 remain outstanding");
+      const order=await page.locator("main section[id]").evaluateAll(els=>els.map(el=>el.id));
+      expect(order.indexOf("purchase-currencies")).toBeLessThan(order.indexOf("procurement-workflow"));
+      expect(order.indexOf("procurement-workflow")).toBeLessThan(order.indexOf("replenishment-plan"));
+      expect(order.indexOf("batch-fefo")).toBeLessThan(order.indexOf("partial-delivery-example"));
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+    }finally{await context.close();}
+  }
+});

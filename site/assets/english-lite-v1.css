@@ -83,3 +83,8 @@ html[lang="en"]{scroll-behavior:auto}
 .english-license #activation{padding-top:100px}
 .english-license #activation .compact-flow{margin:20px 0}
 .english-license .price-card .price{font-size:clamp(23px,2.5vw,34px)}
+
+/* Shared production editorial cards; preserve legible link treatments in dark sections. */
+.english-lite .english-section-links{margin-top:22px;line-height:1.6}
+.english-lite .dark .english-section-links a{color:#b9e3ff;text-decoration:underline;text-underline-offset:3px}
+.english-lite .dark .dense-card a{color:#b9e3ff}
