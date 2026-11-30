@@ -2479,6 +2479,14 @@ test("English director gallery and support help reuse real originals and native 
       await page.goto(origin+"/en/support");
       await expect(page.locator(".support-layout .support-group")).toHaveCount(10);
       await expect(page.locator(".lite-faq details")).toHaveCount(37);
+      const summary=page.locator("#license-faq summary").first();
+      await expect(summary.locator(".disclosure-chevron")).toBeVisible();
+      if(width===1440) await expect(summary.locator(".english-expand")).toBeVisible();
+      await summary.click();
+      await expect(summary.locator("..")).toHaveAttribute("open","");
+      if(width===1440) await expect(summary.locator(".english-collapse")).toBeVisible();
+      await summary.click();
+      await expect(summary.locator("..")).not.toHaveAttribute("open","");
       const link=page.locator(".support-nav a[href='#updates-faq']");
       await link.click();
       await expect(page).toHaveURL(origin+"/en/support#updates-faq");
