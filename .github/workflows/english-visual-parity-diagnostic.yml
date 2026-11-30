@@ -1,0 +1,46 @@
+name: English Features final visual evidence (diagnostic only)
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/english-visual-parity-diagnostic.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24'
+      - run: npm install --no-save --no-package-lock @playwright/test@1.55.0
+      - run: npx playwright install --with-deps chromium
+      - name: Capture paired local desktop and mobile pages
+        run: node scripts/visual_parity_diagnostic.mjs > visual-parity-artifacts-report.json
+      - name: Summarize measurements
+        if: always()
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const report=JSON.parse(fs.readFileSync('visual-parity-artifacts-report.json','utf8'));
+          console.log('VISUAL_META '+JSON.stringify({mode:report.mode,browser:report.browser}));
+          for(const r of report.results){
+            console.log('VISUAL_ROW '+JSON.stringify({route:r.route,width:r.viewport.width,overflow:r.horizontalOverflow,error:r.error,sections:r.sections,bytes:Object.values(r.byType||{}).reduce((a,b)=>a+b.transferBytes,0)}));
+          }
+          NODE
+      - name: Upload screenshot evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: english-visual-parity-evidence
+          path: |
+            visual-parity-artifacts/
+            visual-parity-artifacts-report.json
+          retention-days: 7
+          if-no-files-found: error
