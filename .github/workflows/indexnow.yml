@@ -27,8 +27,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: outpost-indexnow-${{ github.event.workflow_run.head_sha || github.sha }}
-  cancel-in-progress: true
+  group: outpost-indexnow-${{ github.event_name == 'workflow_run' && 'production' || github.sha }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_run' }}
 
 jobs:
   verify-offline:
@@ -51,6 +51,9 @@ jobs:
         run: python -m py_compile scripts/submit_indexnow.py scripts/test_submit_indexnow.py
 
   submit-after-production:
+    permissions:
+      contents: read
+      actions: read
     if: >-
       vars.OUTPOST_PRODUCTION_DEPLOYMENT_ENABLED == '1' &&
       github.event_name == 'workflow_run' &&
@@ -63,7 +66,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout@v7
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
-          fetch-depth: 2
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # actions/setup-python@v7
@@ -74,4 +77,6 @@ jobs:
         run: python scripts/test_submit_indexnow.py
 
       - name: Submit changed public URLs to IndexNow
-        run: python scripts/submit_indexnow.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/submit_indexnow.py --auto-base
