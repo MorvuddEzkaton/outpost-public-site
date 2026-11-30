@@ -27,8 +27,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: outpost-indexnow-${{ github.event.workflow_run.head_sha || github.sha }}
-  cancel-in-progress: true
+  group: outpost-indexnow-${{ github.event_name == 'workflow_run' && 'production' || github.sha }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_run' }}
 
 jobs:
   verify-offline:

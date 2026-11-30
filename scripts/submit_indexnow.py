@@ -37,11 +37,12 @@ VERIFY_PATH = ".github/workflows/live-production-verify.yml"
 
 
 def select_notification_base(runs: list[dict], parents: list[str], current_sha: str,
-                             job_success) -> str:
+                             job_success, current_run_id: int | None = None) -> str:
     """Choose nearest first-parent with an actual successful submit job.
 
     A successful or skipped workflow alone is not a notification checkpoint.
-    Never use a newer, unrelated, or current commit as the baseline.
+    Never use a newer or unrelated commit. A prior completed run for the same
+    SHA is a valid no-op checkpoint when the active run ID is known.
     """
     if not SHA_RE.fullmatch(current_sha) or not parents or parents[0] != current_sha:
         raise IndexNowError("invalid current source or first-parent history")
@@ -54,9 +55,9 @@ def select_notification_base(runs: list[dict], parents: list[str], current_sha: 
                 and run.get("conclusion") == "success" and isinstance(sha, str)
                 and SHA_RE.fullmatch(sha) and type(run_id) is int and run_id > 0):
             candidates.setdefault(sha, []).append(run_id)
-    for sha in parents[1:]:
+    for sha in parents[0 if current_run_id is not None else 1:]:
         for run_id in candidates.get(sha, []):
-            if job_success(run_id):
+            if run_id != current_run_id and job_success(run_id):
                 return sha
     raise IndexNowError("no successful notification checkpoint in bounded main history")
 
@@ -68,6 +69,23 @@ def gh_json(endpoint: str) -> dict:
     if not isinstance(data, dict):
         raise IndexNowError("unexpected GitHub API response")
     return data
+
+
+def assert_current_main(head: str) -> None:
+    if gh_json(f"repos/{REPOSITORY}/git/ref/heads/main").get("object", {}).get("sha") != head:
+        raise IndexNowError("verified source is no longer current main")
+
+
+def successful_notification_job(jobs: list[dict]) -> bool:
+    matching = [job for job in jobs if job.get("name") == "submit-after-production"]
+    if len(matching) != 1:
+        return False
+    job = matching[0]
+    steps = [step for step in job.get("steps", [])
+             if step.get("name") == "Submit changed public URLs to IndexNow"]
+    return (job.get("status") == "completed" and job.get("conclusion") == "success"
+            and len(steps) == 1 and steps[0].get("status") == "completed"
+            and steps[0].get("conclusion") == "success")
 
 
 def automatic_base() -> tuple[str, str]:
@@ -91,8 +109,10 @@ def automatic_base() -> tuple[str, str]:
     ).stdout.splitlines()
     if not parents or parents[0] != head:
         raise IndexNowError("checked-out source does not match verified head")
-    if gh_json(f"repos/{REPOSITORY}/git/ref/heads/main").get("object", {}).get("sha") != head:
-        raise IndexNowError("verified source is no longer current main")
+    assert_current_main(head)
+    active_run = os.environ.get("GITHUB_RUN_ID", "")
+    if not active_run.isdecimal() or int(active_run) <= 0:
+        raise IndexNowError("missing active notification run ID")
     result = gh_json(f"repos/{REPOSITORY}/actions/workflows/indexnow.yml/runs?branch=main&status=success&per_page=100")
     runs = result.get("workflow_runs")
     if not isinstance(runs, list):
@@ -102,11 +122,9 @@ def automatic_base() -> tuple[str, str]:
         jobs = gh_json(f"repos/{REPOSITORY}/actions/runs/{run_id}/jobs?filter=latest&per_page=100").get("jobs")
         if not isinstance(jobs, list):
             raise IndexNowError("missing notification job history")
-        matching = [job for job in jobs if job.get("name") == "submit-after-production"]
-        return (len(matching) == 1 and matching[0].get("status") == "completed"
-                and matching[0].get("conclusion") == "success")
+        return successful_notification_job(jobs)
 
-    base = select_notification_base(runs, parents, head, job_success)
+    base = select_notification_base(runs, parents, head, job_success, int(active_run))
     print(f"OutPOSt IndexNow checkpoint: {base} -> {head}")
     return base, head
 
@@ -274,6 +292,8 @@ def main() -> int:
             return 0
 
         verify_live_key()
+        if args.auto_base:
+            assert_current_main(head)
         status = submit(urls)
         if status not in (200, 202):
             raise IndexNowError(f"unexpected successful-response status: HTTP {status}")

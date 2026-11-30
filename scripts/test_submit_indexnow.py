@@ -5,6 +5,10 @@ from __future__ import annotations
 
 from pathlib import Path
 import json
+import os
+import tempfile
+from types import SimpleNamespace
+from unittest.mock import patch
 
 import submit_indexnow as indexnow
 
@@ -127,6 +131,85 @@ def test_notification_checkpoint_rejects_wrong_history() -> None:
         raise AssertionError("wrong checkout was accepted")
 
 
+def test_notification_same_sha_and_actual_step() -> None:
+    current, previous = "a" * 40, "b" * 40
+    def run(sha, run_id):
+        return {"head_sha": sha, "id": run_id, "path": indexnow.INDEXNOW_PATH,
+                "head_branch": "main", "event": "workflow_run", "status": "completed",
+                "conclusion": "success"}
+    runs = [run(current, 9), run(current, 8), run(previous, 7)]
+    checked = []
+    def job(run_id):
+        checked.append(run_id)
+        return True
+    base = indexnow.select_notification_base(runs, [current, previous], current, job, 9)
+    require(base == current and checked == [8], "duplicate exact SHA was not deduplicated")
+    step = {"name": "Submit changed public URLs to IndexNow", "status": "completed", "conclusion": "success"}
+    job = {"name": "submit-after-production", "status": "completed", "conclusion": "success",
+           "steps": [step]}
+    require(indexnow.successful_notification_job([job]), "actual successful submit step rejected")
+    require(not indexnow.successful_notification_job([dict(job, steps=[])]), "missing step accepted")
+    require(not indexnow.successful_notification_job([dict(job, steps=[dict(step, conclusion="skipped")])]),
+            "skipped step accepted")
+    require(not indexnow.successful_notification_job([job, job]), "ambiguous job accepted")
+
+
+def test_automatic_checkpoint_context_and_stale_main() -> None:
+    head, previous = "a" * 40, "b" * 40
+    event = {"repository": {"full_name": indexnow.REPOSITORY},
+             "workflow_run": {"head_sha": head, "head_repository": {"full_name": indexnow.REPOSITORY},
+                              "path": indexnow.VERIFY_PATH, "head_branch": "main",
+                              "conclusion": "success", "status": "completed"}}
+    candidate = {"head_sha": previous, "id": 7, "path": indexnow.INDEXNOW_PATH,
+                 "head_branch": "main", "event": "workflow_run", "status": "completed",
+                 "conclusion": "success"}
+    job = {"name": "submit-after-production", "status": "completed", "conclusion": "success",
+           "steps": [{"name": "Submit changed public URLs to IndexNow",
+                      "status": "completed", "conclusion": "success"}]}
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "event.json"
+        path.write_text(json.dumps(event), encoding="utf-8")
+        env = {"GITHUB_REPOSITORY": indexnow.REPOSITORY, "GITHUB_EVENT_NAME": "workflow_run",
+               "GITHUB_REF": "refs/heads/main", "GITHUB_EVENT_PATH": str(path), "GITHUB_RUN_ID": "9"}
+        with patch.dict(os.environ, env, clear=True), patch.object(indexnow.subprocess, "run",
+                return_value=SimpleNamespace(stdout=head+"\n"+previous+"\n")) as git, patch.object(
+                indexnow, "gh_json", side_effect=[{"object": {"sha": head}},
+                {"workflow_runs": [candidate]}, {"jobs": [job]}]) as api:
+            require(indexnow.automatic_base() == (previous, head), "trusted recovery range mismatch")
+            require(api.call_count == 3 and git.call_count == 1, "unexpected evidence reads")
+        with patch.dict(os.environ, env, clear=True), patch.object(indexnow.subprocess, "run",
+                return_value=SimpleNamespace(stdout=head+"\n"+previous+"\n")), patch.object(
+                indexnow, "gh_json", return_value={"object": {"sha": previous}}):
+            try:
+                indexnow.automatic_base()
+            except indexnow.IndexNowError:
+                pass
+            else:
+                raise AssertionError("stale main accepted")
+        event["workflow_run"]["conclusion"] = "failure"
+        path.write_text(json.dumps(event), encoding="utf-8")
+        with patch.dict(os.environ, env, clear=True), patch.object(indexnow, "gh_json") as api:
+            try:
+                indexnow.automatic_base()
+            except indexnow.IndexNowError:
+                pass
+            else:
+                raise AssertionError("failed verification accepted")
+            require(not api.called, "untrusted event requested API")
+
+
+def test_stale_main_blocks_submission() -> None:
+    head, previous = "a" * 40, "b" * 40
+    with patch.object(indexnow.sys, "argv", ["submit_indexnow.py", "--auto-base"]), patch.object(
+            indexnow, "automatic_base", return_value=(previous, head)), patch.object(
+            indexnow, "changed_public_urls", return_value=[indexnow.ORIGIN+"/support"]), patch.object(
+            indexnow, "verify_live_key"), patch.object(indexnow, "assert_current_main",
+            side_effect=indexnow.IndexNowError("verified source is no longer current main")), patch.object(
+            indexnow, "submit") as submit:
+        require(indexnow.main() == 1, "stale source should fail closed before POST")
+        require(not submit.called, "stale source reached IndexNow")
+
+
 def main() -> int:
     tests = (
         test_repository_key_contract,
@@ -137,6 +220,9 @@ def main() -> int:
         test_fail_closed_inputs,
         test_notification_checkpoint_after_failed_publication,
         test_notification_checkpoint_rejects_wrong_history,
+        test_notification_same_sha_and_actual_step,
+        test_automatic_checkpoint_context_and_stale_main,
+        test_stale_main_blocks_submission,
     )
     try:
         for test in tests:
