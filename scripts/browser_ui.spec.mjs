@@ -2504,6 +2504,33 @@ test("English feature and inventory cards follow production layout and preserve 
       await expect(catalog.locator(".deep-dive details").nth(1).locator("li")).toHaveCount(4);
       await expect(fiscal).toContainText("Offline fiscalization and direct bank-terminal control are not claimed");
       await expect(fiscal.locator('a[href="/prro"]')).toHaveAttribute("hreflang","uk");
+      const sales=page.locator("section[aria-labelledby='sales']");
+      const management=page.locator("section[aria-labelledby='management']");
+      const safety=page.locator("section[aria-labelledby='safety']");
+      await expect(sales.locator(".dense-card")).toHaveCount(4);
+      await expect(sales.locator(".dense-card .micro")).toHaveText(["WORKSPACE","PAYMENT","CONTROL","RETURNS"]);
+      await expect(sales.locator(".dense-card li")).toHaveCount(11);
+      await expect(sales.locator(".deep-dive details")).toHaveCount(2);
+      for(let i=0;i<2;i++){
+        const details=sales.locator("details").nth(i), summary=details.locator("summary");
+        await expect(details.locator("li")).toHaveCount([5,4][i]);
+        await summary.focus();
+        await summary.press("Enter");
+        await expect(details).toHaveAttribute("open","");
+        await expect(details.locator(".detail-body")).toBeVisible();
+        await summary.press("Space");
+        await expect(details).not.toHaveAttribute("open","");
+      }
+      await expect(management.locator(".dense-card")).toHaveCount(6);
+      await expect(management.locator(".dense-card li")).toHaveCount(20);
+      await expect(management.locator(".contract-note")).toContainText("not tax or regulated personnel/payroll accounting");
+      await expect(management.locator('a[href="/kabinet-dyrektora"]')).toHaveAttribute("hreflang","uk");
+      await expect(safety.locator(".dense-card")).toHaveCount(4);
+      await expect(safety.locator(".dense-card li")).toHaveCount(14);
+      await expect(safety).toContainText("shop histories are not automatically merged");
+      await expect(safety).toContainText("not an Authenticode signature");
+      await expect(safety.locator('a[href="/en/offline"]')).toBeVisible();
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
       for(const id of ["sales","catalog","stock","management","safety","modules","accounting","licensing"]){
         await expect(page.locator("section[aria-labelledby='"+id+"'] .dense-card")).not.toHaveCount(0);
         await expect(page.locator("#"+id)).toBeVisible();
