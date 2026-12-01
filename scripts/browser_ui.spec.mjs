@@ -2807,3 +2807,21 @@ for(const width of [390,1440]){
     }finally{await context.close()}
   });
 }
+
+test("Retail scenario pages link directly to the reserve checkout guide without JavaScript",async ({browser})=>{
+  const context=await browser.newContext({viewport:{width:390,height:900},javaScriptEnabled:false});
+  try{
+    const page=await context.newPage();
+    for(const route of ["/programa-dlya-kasy-windows","/avtomatyzatsiya-magazynu","/avtomatyzatsiya-rozdribnoi-torgivli"]){
+      await page.goto(origin+route);
+      const link=page.locator('main a[href="/rezervna-kasa"]');
+      await expect(link).toHaveCount(1);
+      const disclosure=link.locator("xpath=ancestor::details[1]");
+      if(await disclosure.count()&&!(await disclosure.getAttribute("open")!==null))await disclosure.locator("summary").click();
+      await expect(link).toBeVisible();
+      await link.click();
+      await expect(page).toHaveURL(origin+"/rezervna-kasa");
+      await expect(page.locator("#reserve-cash")).toBeVisible();
+    }
+  }finally{await context.close()}
+});
