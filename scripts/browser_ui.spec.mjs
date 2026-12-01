@@ -2788,3 +2788,22 @@ for(const width of [320,390,1440]){
     }finally{await context.close()}
   });
 }
+
+for(const width of [390,1440]){
+  test(`Reserve checkout edition boundaries link to localized guide at ${width}px`,async ({browser})=>{
+    const context=await browser.newContext({viewport:{width,height:900},javaScriptEnabled:false});
+    try{
+      const page=await context.newPage();
+      for(const [source,target,phrase] of [["/license","/rezervna-kasa","У повній версії Retail доступна"],["/en/license","/en/reserve-checkout","Full Retail includes"],["/bezkoshtovna-programa-dlya-magazynu","/rezervna-kasa","а не Lite"],["/en/lite","/en/reserve-checkout","full Retail, not Lite"]]){
+        await page.goto(origin+source);
+        const link=page.locator('main a[href="'+target+'"]');
+        await expect(link).toHaveCount(1);
+        await expect(link).toBeVisible();
+        await expect(link.locator("..")).toContainText(phrase);
+        await link.click();
+        await expect(page).toHaveURL(origin+target);
+        await expect(page.locator("#reserve-cash")).toBeVisible();
+      }
+    }finally{await context.close()}
+  });
+}
