@@ -384,11 +384,113 @@ def guard_unique(
         errors.append(f"duplicate {label} across sitemap pages: {group[0][1]!r} -> {urls}")
 
 
+
+# Preserve reviewed contextual discovery paths without imposing keyword/link quotas.
+RESERVE_UK = "/rezervna-kasa"
+RESERVE_EN = "/en/reserve-checkout"
+RESERVE_SOURCES = {
+    "/": RESERVE_UK, "/features": RESERVE_UK, "/modules": RESERVE_UK,
+    "/license": RESERVE_UK, "/bezkoshtovna-programa-dlya-magazynu": RESERVE_UK,
+    "/download": RESERVE_UK, "/changelog": RESERVE_UK,
+    "/offline-programa-dlya-magazynu": RESERVE_UK, "/support": RESERVE_UK,
+    "/programa-dlya-kasy-windows": RESERVE_UK,
+    "/avtomatyzatsiya-magazynu": RESERVE_UK,
+    "/avtomatyzatsiya-rozdribnoi-torgivli": RESERVE_UK,
+    "/en": RESERVE_EN, "/en/download": RESERVE_EN, "/en/features": RESERVE_EN,
+    "/en/license": RESERVE_EN, "/en/lite": RESERVE_EN, "/en/offline": RESERVE_EN,
+    "/en/support": RESERVE_EN,
+}
+
+
+class MainLinkParser(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.in_main = False
+        self.skip = 0
+        self.hrefs: list[tuple[str, str | None]] = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag in {"script", "style", "template"}:
+            self.skip += 1
+        elif not self.skip:
+            if tag == "main":
+                self.in_main = True
+            elif tag == "a" and self.in_main:
+                values = dict(attrs)
+                href = values.get("href")
+                if href:
+                    self.hrefs.append((href, values.get("hreflang")))
+
+    def handle_endtag(self, tag):
+        if tag in {"script", "style", "template"} and self.skip:
+            self.skip -= 1
+        elif tag == "main" and not self.skip:
+            self.in_main = False
+
+
+def reserve_link_errors(route: str, html: str) -> tuple[list[str], int]:
+    parser = MainLinkParser()
+    parser.feed(html)
+    parser.close()
+    errors = []
+    direct = 0
+    target = RESERVE_EN if route == "/en" or route.startswith("/en/") else RESERVE_UK
+    for href, hreflang in parser.hrefs:
+        p = urlparse(href)
+        if (p.scheme or p.netloc) and (p.scheme, p.netloc) != ("https", "outpost.com.ua"):
+            continue
+        if p.path in {"/offline-programa-dlya-magazynu", "/en/offline"} and p.fragment == "reserve-cash":
+            errors.append(f"{route}: legacy reserve-guide link {href!r}; use {target}")
+        if p.path in {RESERVE_UK, RESERVE_EN}:
+            # English support deliberately offers the Ukrainian guide as an explicitly
+            # labelled additional resource; it cannot replace the English discovery link.
+            reviewed_cross_language = (route == "/en/support" and p.path == RESERVE_UK
+                                       and hreflang == "uk" and not p.query)
+            if reviewed_cross_language:
+                continue
+            if p.path != target or p.query:
+                errors.append(f"{route}: reserve link {href!r} must use the localized canonical path {target}")
+            else:
+                direct += 1
+    if route in RESERVE_SOURCES and direct < 1:
+        errors.append(f"{route}: reviewed contextual reserve link is missing")
+    return errors, direct
+
+
+def test_reserve_link_contract() -> None:
+    cases = [
+        ("/features", '<main><a href="/rezervna-kasa">Guide</a></main>', True, 1),
+        ("/en/support", '<main><a href="https://outpost.com.ua/en/reserve-checkout#reserve-cash">Guide</a></main>', True, 1),
+        ("/features", '<header><a href="/rezervna-kasa">Menu</a></header><main></main>', False, 0),
+        ("/en/support", '<main><a href="/rezervna-kasa">Wrong language</a></main>', False, 0),
+        ("/features", '<main><a href="/offline-programa-dlya-magazynu#reserve-cash">Old</a></main>', False, 0),
+        ("/prro", '<main><a href="/offline-programa-dlya-magazynu">Local POS</a></main>', True, 0),
+        ("/features", '<main><template><a href="/rezervna-kasa">Hidden</a></template></main>', False, 0),
+        ("/features", '<main><a href="https://elsewhere.example/rezervna-kasa">Other</a></main>', False, 0),
+        ("/features", '<main><a href="/rezervna-kasa?x=1">Query</a></main>', False, 0),
+        ("/en/support", '<main><a href="/en/reserve-checkout">English guide</a><a href="/rezervna-kasa" hreflang="uk">Ukrainian guide</a></main>', True, 1),
+        ("/en/support", '<main><a href="/rezervna-kasa" hreflang="uk">Ukrainian only</a></main>', False, 0),
+        ("/en/features", '<main><a href="/en/reserve-checkout">English</a><a href="/rezervna-kasa" hreflang="uk">Unreviewed cross-link</a></main>', False, 1),
+        ("/en/support", '<main><a href="/en/reserve-checkout">English</a><a href="/rezervna-kasa" hreflang="en">Incorrect label</a></main>', False, 1),
+        ("/en/support", '<main><a href="/en/reserve-checkout">English</a><a href="/rezervna-kasa?x=1" hreflang="uk">Query</a></main>', False, 1),
+    ]
+    for route, html, valid, count in cases:
+        errors, actual = reserve_link_errors(route, html)
+        if (not errors) != valid or actual != count:
+            raise AssertionError(f"reserve link fixture mismatch: {route}, {errors}, {actual}")
+    print("  reserve contextual discovery: 14 synthetic cases passed")
+
+
 def main() -> int:
     errors: list[str] = []
     routes = sitemap_routes(errors)
     sitemap_urls = {url for url, _ in routes}
     support_pairs: dict[str, list[tuple[str, str]]] = {}
+    reserve_sources_seen: set[str] = set()
+    reserve_direct_links = 0
+    for target in (RESERVE_UK, RESERVE_EN):
+        if ORIGIN + target not in sitemap_urls:
+            errors.append(f"{target}: reviewed reserve landing missing from sitemap")
 
     canonical_website: dict | None = None
     canonical_software: dict | None = None
@@ -435,6 +537,13 @@ def main() -> int:
         parser.close()
 
         lang = check_locale(url, sitemap_urls, parser.html_languages, parser.alternates, errors)
+        route = urlparse(url).path
+        reserve_errors, direct_count = reserve_link_errors(route, text)
+        errors.extend(reserve_errors)
+        if direct_count:
+            reserve_sources_seen.add(route)
+            reserve_direct_links += direct_count
+
 
         visible_breadcrumb = VisibleBreadcrumbParser()
         visible_breadcrumb.feed(text)
@@ -861,6 +970,8 @@ def main() -> int:
         except (OSError, ValueError) as exc:
             errors.append(f"support FAQ review manifest cannot be read: {exc}")
 
+    for route in sorted(set(RESERVE_SOURCES) - reserve_sources_seen):
+        errors.append(f"{route}: reviewed reserve discovery source unavailable")
     guard_unique("title", titles, errors)
     guard_unique("meta description", descriptions, errors)
     guard_unique("H1", h1s, errors)
@@ -874,6 +985,7 @@ def main() -> int:
 
     print("Public SEO uniqueness guard: PASS")
     print(f"  sitemap pages checked: {len(routes)}")
+    print(f"  same-language reserve contextual links: {reserve_direct_links} from {len(reserve_sources_seen)} pages; all 19 reviewed sources present")
     print("  every sitemap page has exactly one non-empty title, description and H1")
     print("  title, description and H1 values are unique across public sitemap pages")
     print("  every canonical and og:url matches its sitemap URL exactly")
@@ -1023,4 +1135,5 @@ def test_locale_contract() -> None:
 if __name__ == "__main__":
     test_support_faq_review()
     test_locale_contract()
+    test_reserve_link_contract()
     sys.exit(main())
