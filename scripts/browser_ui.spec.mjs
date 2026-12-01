@@ -2744,3 +2744,32 @@ test("English director gallery and support help reuse real originals and native 
     }finally{await context.close();}
   }
 });
+
+for(const width of [320,390,1440]){
+  test(`Reserve checkout v0.26.3 bilingual guide and fiscal boundaries at ${width}px`,async ({browser})=>{
+    const context=await browser.newContext({viewport:{width,height:900},javaScriptEnabled:false});
+    try{
+      const page=await context.newPage();
+      for(const [route,language,session,fiscal] of [["/offline-programa-dlya-magazynu","uk","до 8 годин","Резервний запис не є фіскальним чеком."],["/en/offline","en","up to 8 hours","A reserve record is not a fiscal receipt."]]){
+        await page.goto(origin+route);
+        await expect(page.locator("html")).toHaveAttribute("lang",language);
+        const guide=page.locator("#reserve-cash");
+        await expect(guide.locator(".reserve-facts>div")).toHaveCount(4);
+        await expect(guide.locator("#reserve-prepare li")).toHaveCount(5);
+        await expect(guide.locator("#reserve-during .scenario-card")).toHaveCount(3);
+        await expect(guide.locator("#reserve-reconcile .scenario-card")).toHaveCount(4);
+        await expect(guide).toContainText(session);
+        await expect(guide).toContainText(fiscal);
+        await expect(guide).toContainText("JSON");
+        await expect(guide.locator('a[href="https://reserve.outpost.com.ua/"]')).toBeVisible();
+        await expect(guide.locator("#reserve-prepare h3")).toHaveCSS("color","rgb(23, 40, 60)");
+        expect(await guide.locator(".reserve-facts").evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(" ").length)).toBe(width<=480?1:4);
+        await page.goto(origin+(language==="uk"?"/":"/en"));
+        const promotion=page.locator("#reserve-checkout-home");
+        await expect(promotion.locator(".scenario-card")).toHaveCount(3);
+        await expect(promotion.locator('a[href="'+route+'#reserve-cash"]')).toBeVisible();
+        expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+      }
+    }finally{await context.close()}
+  });
+}

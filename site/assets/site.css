@@ -927,3 +927,19 @@ body.design-v20 .hero-copy{width:55%!important;max-width:690px!important;positio
 @media(max-width:700px){
 body.design-v20 .hero-approved-bg,body.design-v20 .hero-approved-shade{display:none!important}
 }
+
+/* Reserve checkout guide: scoped shared UA/EN layout, not global card changes. */
+#reserve-checkout-home .reserve-home-action{margin:20px 0 0}
+#reserve-cash .reserve-facts{margin:24px 0 0;grid-template-columns:repeat(4,minmax(0,1fr))}
+#reserve-cash .reserve-guide-block{margin-top:34px;scroll-margin-top:100px;min-width:0}
+#reserve-cash .reserve-guide-block h3{font-size:clamp(21px,2.2vw,28px);line-height:1.25;margin:0 0 16px;color:#17283c}
+#reserve-cash .reserve-guide-block>p{font-size:15px;line-height:1.65;color:#33445a;margin:0 0 16px}
+#reserve-cash .reserve-guide-block ol{margin:0;padding:8px 22px 8px 44px;border:1px solid #dce5ee;background:#fff;border-radius:14px;color:#33445a;line-height:1.65;font-size:15px}
+#reserve-cash .reserve-guide-block ol li{padding:14px 0;overflow-wrap:anywhere}
+#reserve-cash .reserve-guide-block ol li+li{border-top:1px solid #e4ebf2}
+#reserve-cash .reserve-guide-block ol li::marker{font-weight:700;color:#176bc2}
+#reserve-cash .reserve-guide-block ol strong{color:#17283c}
+#reserve-cash .reserve-guide-block .scenario-card h4{font-size:18px;line-height:1.28;margin:0 0 8px;color:#17283c;overflow-wrap:anywhere}
+#reserve-cash .contract-note{font-size:15px;line-height:1.65}
+@media(max-width:900px){#reserve-cash .reserve-facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){#reserve-cash .reserve-facts{grid-template-columns:1fr}#reserve-cash .reserve-guide-block ol{padding:6px 16px 6px 34px}#reserve-cash .reserve-guide-block{margin-top:28px}}
