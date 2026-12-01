@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 const site = process.env.RESERVE_EVIDENCE_SITE ? path.resolve(process.env.RESERVE_EVIDENCE_SITE) : path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../site");
 const live = false; // Local-only evidence, never production.
 const cssCoverage = process.argv.includes("--css-coverage");
-const targets = process.env.RESERVE_EVIDENCE_PHASE === "213" ? {"/":["#reserve-checkout-home"],"/en":["#reserve-checkout-home"],"/offline-programa-dlya-magazynu":["#reserve-cash .reserve-facts","#reserve-prepare","#reserve-during","#reserve-reconcile","#reserve-cash .contract-note"],"/en/offline":["#reserve-cash .reserve-facts","#reserve-prepare","#reserve-during","#reserve-reconcile","#reserve-cash .contract-note"]} : {"/rezervna-kasa":[".scenario-hero","#outage-scenarios","#reserve-cash .reserve-facts","#reserve-prepare","#reserve-during","#reserve-reconcile","#reserve-cash .contract-note","#reserve-questions"],"/en/reserve-checkout":[".scenario-hero","#outage-scenarios","#reserve-cash .reserve-facts","#reserve-prepare","#reserve-during","#reserve-reconcile","#reserve-cash .contract-note","#reserve-questions"]};
+const targets = {"/rezervna-kasa":["#reserve-questions"],"/en/reserve-checkout":["#reserve-questions"]};
 const pages = Object.keys(targets);
 await fs.mkdir("visual-parity-artifacts",{recursive:true});
 const viewports = [{width:320,height:800},{width:390,height:844},{width:1440,height:900}];

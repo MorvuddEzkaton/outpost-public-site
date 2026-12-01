@@ -2757,6 +2757,17 @@ for(const width of [320,390,1440]){
         await expect(guide.locator(".reserve-facts>div")).toHaveCount(4);
         await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href","https://outpost.com.ua"+route);
         await expect(page.locator("#reserve-questions details")).toHaveCount(7);
+        if(language==="en"){
+          const question=page.locator("#reserve-questions details").first();
+          const summary=question.locator("summary");
+          await expect(summary.locator(".disclosure-chevron")).toBeVisible();
+          await summary.focus();
+          await page.keyboard.press("Enter");
+          await expect(question).toHaveAttribute("open","");
+          await expect(question.locator("p")).toBeVisible();
+          await page.keyboard.press("Space");
+          await expect(question).not.toHaveAttribute("open","");
+        }
         await expect(page.locator("#outage-scenarios .scenario-card")).toHaveCount(3);
         await expect(page.locator('header [data-site-language="'+(language==="uk"?"en":"uk")+'"]')).toHaveAttribute("href",language==="uk"?"/en/reserve-checkout":"/rezervna-kasa");
         await expect(guide.locator("#reserve-prepare li")).toHaveCount(5);

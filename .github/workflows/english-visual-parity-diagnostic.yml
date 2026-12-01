@@ -24,12 +24,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Capture paired local desktop and mobile pages
         run: |
-          set -euo pipefail
-          git worktree add --detach "$RUNNER_TEMP/reserve-213" 5cfeec30d469311d3a52c0af8620cfe0b6aaa2b4
-          test "$(git -C "$RUNNER_TEMP/reserve-213" rev-parse HEAD)" = "5cfeec30d469311d3a52c0af8620cfe0b6aaa2b4"
-          RESERVE_EVIDENCE_PHASE=213 RESERVE_EVIDENCE_SITE="$RUNNER_TEMP/reserve-213/site" node scripts/visual_parity_diagnostic.mjs > reserve-213-report.json
-          RESERVE_EVIDENCE_PHASE=214 node scripts/visual_parity_diagnostic.mjs > reserve-214-report.json
-          node --input-type=module -e 'import fs from "node:fs"; const a=JSON.parse(fs.readFileSync("reserve-213-report.json")); const b=JSON.parse(fs.readFileSync("reserve-214-report.json")); fs.writeFileSync("visual-parity-artifacts-report.json",JSON.stringify({...b,results:[...a.results,...b.results]}));'
+          node scripts/visual_parity_diagnostic.mjs > visual-parity-artifacts-report.json
       - name: Summarize measurements
         if: always()
         run: |
@@ -49,7 +44,5 @@ jobs:
           path: |
             visual-parity-artifacts/
             visual-parity-artifacts-report.json
-            reserve-213-report.json
-            reserve-214-report.json
           retention-days: 7
           if-no-files-found: error
