@@ -47,6 +47,7 @@ LOCALE_PAIRS = (
     {"uk": LICENSE_UK, "en": LICENSE_EN},
     {"uk": INVENTORY_UK, "en": INVENTORY_EN},
     {"uk": OFFLINE_UK, "en": OFFLINE_EN},
+    {"uk": ORIGIN + "/rezervna-kasa", "en": ORIGIN + "/en/reserve-checkout"},
     {"uk": PURCHASING_UK, "en": PURCHASING_EN},
     {"uk": INTERFACE_UK, "en": INTERFACE_EN},
 )
