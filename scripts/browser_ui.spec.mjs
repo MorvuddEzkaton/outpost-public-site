@@ -2389,6 +2389,57 @@ test("English workflow tours reuse localized production carousel and native orig
 });
 
 
+for(const width of [390,1440]){
+  test(`English Features seven-screen carousel at ${width}px`,async ({browser})=>{
+    const context=await browser.newContext({viewport:{width,height:900}});
+    try{
+      const page=await context.newPage();
+      await page.goto(origin+"/features");
+      const source=await page.locator(".feature-tour.single-shot-slider .tour-shot img").evaluateAll(els=>els.map(el=>el.getAttribute("src")));
+      expect(source).toHaveLength(7);
+      await page.goto(origin+"/en/features",{waitUntil:"load"});
+      const tour=page.locator("#features-real-ui"), carousel=tour.locator(".live-shot-carousel");
+      const figures=tour.locator(".tour-shot"), counter=tour.locator(".live-shot-counter");
+      await expect(figures).toHaveCount(7);
+      expect(await figures.locator("img").evaluateAll(els=>els.map(el=>el.getAttribute("src")))).toEqual(source);
+      await expect(carousel).toHaveAttribute("aria-roledescription","carousel");
+      await expect(tour).toContainText("not the latest English UI");
+      for(let i=0;i<7;i++){
+        await expect(counter).toHaveText("Step "+(i+1)+" of 7");
+        const current=figures.nth(i);
+        const img=current.locator("img");
+        await img.scrollIntoViewIfNeeded();
+        await expect.poll(()=>img.evaluate(el=>el.complete&&el.naturalWidth>0)).toBe(true);
+        await expect(current.locator("a:has(img)")).toHaveAttribute("href",source[i]);
+        if(i<6)await tour.getByRole("button",{name:"Next step",exact:true}).click();
+      }
+      const opener=figures.nth(6).locator("a:has(img)");
+      await opener.click();
+      const modal=page.getByRole("dialog",{name:"Screenshot viewer"});
+      await expect(modal).toBeVisible();
+      await expect(modal.locator(".live-shot-dialog-count")).toHaveText("7 / 7");
+      await modal.getByRole("button",{name:"Close viewer"}).click();
+      await expect(modal).not.toBeVisible();
+      await expect(opener).toBeFocused();
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+    }finally{await context.close();}
+  });
+}
+test("English Features gallery retains seven native image links without JavaScript",async ({browser})=>{
+  const context=await browser.newContext({viewport:{width:390,height:900},javaScriptEnabled:false});
+  try{
+    const page=await context.newPage();
+    await page.goto(origin+"/en/features");
+    const tour=page.locator("#features-real-ui");
+    await expect(tour.locator(".tour-shot")).toHaveCount(7);
+    for(const opener of await tour.locator(".tour-shot a:has(img)").all()){
+      await expect(opener).toBeVisible();
+      expect(await opener.getAttribute("href")).toMatch(/^\/assets\/screenshots\//);
+    }
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+  }finally{await context.close();}
+});
+
 test("English interface uses the real Ukrainian tour layout and localized full-size gallery",async ({browser})=>{
   for(const width of [390,1440]){
     const context=await browser.newContext({viewport:{width,height:900}});
@@ -2435,6 +2486,12 @@ for(const width of [390,1440]){
     try{
       const page=await context.newPage();
       await page.goto(origin+"/en/features");
+      const hero=page.locator(".page-hero-features");
+      await expect(hero.locator(".hero-buttons a")).toHaveCount(3);
+      await expect(hero.locator(".hero-buttons a")).toHaveText(["Download and try Retail","License — UAH 2,000","Application screenshots →"]);
+      await expect(hero.locator(".feature-screen img")).toHaveAttribute("src","/assets/screenshots/02410/sales.webp");
+      await expect(page.locator(".lite-note h2")).toHaveText("OutPOSt Lite — free for everyone");
+      await expect(page.locator(".lite-note a")).toHaveAttribute("href","/en/lite");
       await expect(page.locator("main .dense-section .dense-grid")).toHaveCount(6);
       await expect(page.locator("main .dense-section.dark .dense-grid")).toHaveCount(1);
       const flow=page.locator("section[aria-labelledby='purchases']");
@@ -2606,6 +2663,47 @@ for(const width of [390,1440]){
 }
 
 
+for(const width of [320,390,1440]){
+  test(`English technical depth matches Ukrainian item counts and native disclosure behavior at ${width}px`,async ({browser})=>{
+    const context=await browser.newContext({viewport:{width,height:900},javaScriptEnabled:false});
+    try{
+      const page=await context.newPage();
+      await page.goto(origin+"/features");
+      const ua=page.locator("#technical-depth details");
+      await expect(ua).toHaveCount(13);
+      const uaCounts=await ua.evaluateAll(els=>els.map(el=>el.querySelectorAll("li").length));
+      expect(uaCounts).toEqual([10,10,10,8,6,9,6,7,7,10,8,7,5]);
+      await page.goto(origin+"/en/features");
+      const block=page.locator("#technical-depth");
+      await expect(block).toBeVisible();
+      const details=block.locator("details");
+      await expect(details).toHaveCount(13);
+      await expect(block.locator("li")).toHaveCount(103);
+      expect(await details.evaluateAll(els=>els.map(el=>el.querySelectorAll("li").length))).toEqual(uaCounts);
+      await expect(block.locator("details[open]")).toHaveCount(0);
+      for(let i=0;i<13;i++){
+        const item=details.nth(i), summary=item.locator("summary");
+        await expect(summary.locator(".disclosure-chevron")).toBeVisible();
+        if(width===1440) await expect(summary.locator(".english-expand")).toBeVisible();
+        else await expect(summary.locator(".english-expand")).toBeHidden();
+        await summary.focus();
+        await summary.press("Enter");
+        await expect(item).toHaveAttribute("open","");
+        await expect(item.locator(".detail-body")).toBeVisible();
+        expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+        await summary.press("Space");
+        await expect(item).not.toHaveAttribute("open","");
+        await expect(item.locator(".detail-body")).toBeHidden();
+      }
+      await expect(block.locator('a[href="/eakcyz"]')).toHaveAttribute("hreflang","uk");
+      await expect(block).toContainText("production and write operations are blocked");
+      await expect(block).toContainText("Offline fiscalization and excise-goods operations are not claimed");
+      await expect(block).toContainText("support duration is not license duration");
+      await expect(block).toContainText("transaction must roll back");
+    }finally{await context.close();}
+  });
+}
+
 test("English director gallery and support help reuse real originals and native FAQ anchors",async ({browser})=>{
   for(const width of [390,1440]){
     const context=await browser.newContext({viewport:{width,height:900},javaScriptEnabled:false});
@@ -2646,3 +2744,47 @@ test("English director gallery and support help reuse real originals and native 
     }finally{await context.close();}
   }
 });
+
+for(const width of [320,390,1440]){
+  test(`Reserve checkout v0.26.3 bilingual guide and fiscal boundaries at ${width}px`,async ({browser})=>{
+    const context=await browser.newContext({viewport:{width,height:900},javaScriptEnabled:false});
+    try{
+      const page=await context.newPage();
+      for(const [route,language,session,fiscal] of [["/rezervna-kasa","uk","до 8 годин","Резервний запис не є фіскальним чеком."],["/en/reserve-checkout","en","up to 8 hours","A reserve record is not a fiscal receipt."]]){
+        await page.goto(origin+route);
+        await expect(page.locator("html")).toHaveAttribute("lang",language);
+        const guide=page.locator("#reserve-cash");
+        await expect(guide.locator(".reserve-facts>div")).toHaveCount(4);
+        await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href","https://outpost.com.ua"+route);
+        await expect(page.locator("#reserve-questions details")).toHaveCount(7);
+        if(language==="en"){
+          const question=page.locator("#reserve-questions details").first();
+          const summary=question.locator("summary");
+          await expect(summary.locator(".disclosure-chevron")).toBeVisible();
+          await summary.focus();
+          await page.keyboard.press("Enter");
+          await expect(question).toHaveAttribute("open","");
+          await expect(question.locator("p")).toBeVisible();
+          await page.keyboard.press("Space");
+          await expect(question).not.toHaveAttribute("open","");
+        }
+        await expect(page.locator("#outage-scenarios .scenario-card")).toHaveCount(3);
+        await expect(page.locator('header [data-site-language="'+(language==="uk"?"en":"uk")+'"]')).toHaveAttribute("href",language==="uk"?"/en/reserve-checkout":"/rezervna-kasa");
+        await expect(guide.locator("#reserve-prepare li")).toHaveCount(5);
+        await expect(guide.locator("#reserve-during .scenario-card")).toHaveCount(3);
+        await expect(guide.locator("#reserve-reconcile .scenario-card")).toHaveCount(4);
+        await expect(guide).toContainText(session);
+        await expect(guide).toContainText(fiscal);
+        await expect(guide).toContainText("JSON");
+        await expect(guide.locator('a[href="https://reserve.outpost.com.ua/"]')).toBeVisible();
+        await expect(guide.locator("#reserve-prepare h3")).toHaveCSS("color","rgb(23, 40, 60)");
+        expect(await guide.locator(".reserve-facts").evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(" ").length)).toBe(width<=480?1:4);
+        await page.goto(origin+(language==="uk"?"/":"/en"));
+        const promotion=page.locator("#reserve-checkout-home");
+        await expect(promotion.locator(".scenario-card")).toHaveCount(3);
+        await expect(promotion.locator('a[href="'+route+'"]')).toBeVisible();
+        expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+      }
+    }finally{await context.close()}
+  });
+}

@@ -2,7 +2,7 @@
   "schema": 1,
   "source": "site/support.html",
   "target": "site/en/support.html",
-  "reviewed": "2026-11-24",
+  "reviewed": "2026-12-01",
   "pairs": [
     {
       "uk": [
@@ -307,31 +307,31 @@
     {
       "uk": [
         "Що робити, якщо вимкнули світло й основний касовий ПК недоступний?",
-        "Якщо резервна каса OutPOSt була підготовлена заздалегідь, на телефоні можна знайти товари за локальним каталогом, перевірити останню синхронізовану ціну, сформувати кошик і зберегти резервний запис. Коли Windows-каса знову працюватиме, записи потрібно звірити й опрацювати в основній програмі."
+        "Підготуйте OutPOSt 0.26.3 та телефон завчасно: увійдіть у потрібний акаунт, увімкніть автосинхронізацію, прив’яжіть телефон одноразовим кодом на 10 хвилин і підключіть продавців за чинним PIN. Після збою перевірте записи на ПК: проведіть нові, зіставте вже внесені або зарахуйте вилучення до накладної постачальника. Якщо передача не спрацювала, експортуйте JSON і імпортуйте його на ПК."
       ],
       "en": [
         "What if a power cut makes the main checkout PC unavailable?",
-        "If reserve checkout was prepared in advance, a phone can search the local catalog, show the last synchronized price, build a basket and save a reserve record. Reconcile and process records in the main application when the Windows checkout returns."
+        "Prepare OutPOSt 0.26.3 and your phone in advance: sign in to the correct account, enable automatic catalog updates, pair the phone with a single-use 10-minute code and connect cashiers using their existing PIN. After the outage, review records on the PC: post new records, match existing documents or apply withdrawals to supplier invoices. Use JSON export/import if transfer fails."
       ]
     },
     {
       "uk": [
         "Чи працює резервна каса без мобільного Інтернету?",
-        "Після попереднього завантаження каталог зберігається на телефоні й може бути доступний при тимчасовій втраті зв’язку. Резервні записи зберігаються локально до синхронізації. Без попередньої підготовки гарантувати наявність каталогу не можна; після відновлення зв’язку перевірте час останнього оновлення."
+        "Вхід продавця та поновлення сесії потребують інтернету. Після попереднього завантаження каталогу вже відкрита сесія дозволяє записувати операції офлайн до 8 годин. Після відновлення зв’язку відкрийте касу та перевірте стан передачі у вкладці «Записи»."
       ],
       "en": [
         "Does reserve checkout work without mobile internet?",
-        "After prior preparation, the catalog is stored on the phone and may remain available during temporary connectivity loss. Reserve records stay local until synchronization. Availability is not guaranteed without prior preparation. Check the last update time when connectivity returns."
+        "Cashier sign-in and session renewal require internet. With a previously loaded catalog, an open session allows offline records for up to 8 hours. After connectivity returns, open reserve checkout and check transfer status in Records."
       ]
     },
     {
       "uk": [
         "Чи є резервний запис фіскальним чеком?",
-        "Ні. Резервний запис із телефона не є фіскальним чеком і не замінює РРО або ПРРО. Перш ніж переносити чи проводити операцію після відновлення основної каси, звірте її стан та фіскальний статус, щоб уникнути дублювання продажу або повторної фіскалізації."
+        "Ні. Проведення резервного запису додає його до обліку зі статусом непідтвердженої фіскалізації. Якщо потрібен фіскальний чек, видайте його під час розрахунку через зареєстрований РРО або ПРРО. Для офлайн-ПРРО потрібні зарезервовані фіскальні номери; не фіскалізуйте повторно вже оформлену операцію."
       ],
       "en": [
         "Is a reserve checkout record a fiscal receipt?",
-        "No. A phone reserve record is not a fiscal receipt and does not replace RRO or PRRO. Reconcile transaction and fiscal status before processing it in the main checkout to avoid duplicate sales or fiscalization."
+        "No. Posting a reserve record adds it to the accounts with unconfirmed fiscalization status. If a fiscal receipt is required, issue it at settlement using a registered RRO or PRRO. Offline PRRO requires reserved fiscal numbers; do not fiscalize an already fiscalized operation again."
       ]
     },
     {
