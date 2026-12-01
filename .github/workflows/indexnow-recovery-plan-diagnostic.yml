@@ -1,0 +1,43 @@
+name: Historical IndexNow recovery plan (read-only)
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/indexnow-recovery-plan-diagnostic.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: '3.12'
+      - name: Test reconciliation offline
+        run: python scripts/test_reconcile_indexnow_20261130.py -v
+      - name: Verify actual notification receipts and reviewed production
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo=MorvuddEzkaton/outpost-public-site
+          head=4c0ec09cb8a6b36467f7ce672f267c4048803291
+          test "$(gh api "repos/$repo/git/ref/heads/main" --jq .object.sha)" = "$head"
+          for run in 46422643954 46422643919; do
+            gh api "repos/$repo/actions/runs/$run" > "$RUNNER_TEMP/run-$run.json"
+            jq -e --arg head "$head" '.head_sha == $head and .head_branch == "main" and .status == "completed" and .conclusion == "success"' "$RUNNER_TEMP/run-$run.json"
+          done
+          for job in 141724541239 141749539005 141868265203; do
+            gh api "repos/$repo/actions/jobs/$job" > "$RUNNER_TEMP/job-$job.json"
+            jq -e '.name == "submit-after-production" and .status == "completed" and .conclusion == "success" and any(.steps[]; .name == "Submit changed public URLs to IndexNow" and .conclusion == "success")' "$RUNNER_TEMP/job-$job.json"
+            gh api "repos/$repo/actions/jobs/$job/logs" > "$RUNNER_TEMP/receipt-$job.txt"
+          done
+          python scripts/reconcile_indexnow_20261130.py --head "$head" --receipt-log "$RUNNER_TEMP/receipt-141724541239.txt" --receipt-log "$RUNNER_TEMP/receipt-141749539005.txt" --receipt-log "$RUNNER_TEMP/receipt-141868265203.txt" > "$RUNNER_TEMP/recovery.json"
+          cat "$RUNNER_TEMP/recovery.json"
+          jq -e '.dry_run == true and .network_submission == false and (.remaining | length) == 5 and (.no_longer_canonical | length) == 0' "$RUNNER_TEMP/recovery.json"
+          test "$(gh api "repos/$repo/git/ref/heads/main" --jq .object.sha)" = "$head"
