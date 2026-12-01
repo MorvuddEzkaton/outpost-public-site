@@ -407,7 +407,7 @@ class MainLinkParser(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.in_main = False
         self.skip = 0
-        self.hrefs: list[str] = []
+        self.hrefs: list[tuple[str, str | None]] = []
 
     def handle_starttag(self, tag, attrs):
         if tag in {"script", "style", "template"}:
@@ -416,9 +416,10 @@ class MainLinkParser(HTMLParser):
             if tag == "main":
                 self.in_main = True
             elif tag == "a" and self.in_main:
-                href = dict(attrs).get("href")
+                values = dict(attrs)
+                href = values.get("href")
                 if href:
-                    self.hrefs.append(href)
+                    self.hrefs.append((href, values.get("hreflang")))
 
     def handle_endtag(self, tag):
         if tag in {"script", "style", "template"} and self.skip:
@@ -434,15 +435,21 @@ def reserve_link_errors(route: str, html: str) -> tuple[list[str], int]:
     errors = []
     direct = 0
     target = RESERVE_EN if route == "/en" or route.startswith("/en/") else RESERVE_UK
-    for href in parser.hrefs:
+    for href, hreflang in parser.hrefs:
         p = urlparse(href)
         if (p.scheme or p.netloc) and (p.scheme, p.netloc) != ("https", "outpost.com.ua"):
             continue
         if p.path in {"/offline-programa-dlya-magazynu", "/en/offline"} and p.fragment == "reserve-cash":
             errors.append(f"{route}: legacy reserve-guide link {href!r}; use {target}")
         if p.path in {RESERVE_UK, RESERVE_EN}:
+            # English support deliberately offers the Ukrainian guide as an explicitly
+            # labelled additional resource; it cannot replace the English discovery link.
+            reviewed_cross_language = (route == "/en/support" and p.path == RESERVE_UK
+                                       and hreflang == "uk" and not p.query)
+            if reviewed_cross_language:
+                continue
             if p.path != target or p.query:
-                errors.append(f"{route}: reserve link must use the localized canonical path {target}")
+                errors.append(f"{route}: reserve link {href!r} must use the localized canonical path {target}")
             else:
                 direct += 1
     if route in RESERVE_SOURCES and direct < 1:
@@ -461,12 +468,17 @@ def test_reserve_link_contract() -> None:
         ("/features", '<main><template><a href="/rezervna-kasa">Hidden</a></template></main>', False, 0),
         ("/features", '<main><a href="https://elsewhere.example/rezervna-kasa">Other</a></main>', False, 0),
         ("/features", '<main><a href="/rezervna-kasa?x=1">Query</a></main>', False, 0),
+        ("/en/support", '<main><a href="/en/reserve-checkout">English guide</a><a href="/rezervna-kasa" hreflang="uk">Ukrainian guide</a></main>', True, 1),
+        ("/en/support", '<main><a href="/rezervna-kasa" hreflang="uk">Ukrainian only</a></main>', False, 0),
+        ("/en/features", '<main><a href="/en/reserve-checkout">English</a><a href="/rezervna-kasa" hreflang="uk">Unreviewed cross-link</a></main>', False, 1),
+        ("/en/support", '<main><a href="/en/reserve-checkout">English</a><a href="/rezervna-kasa" hreflang="en">Incorrect label</a></main>', False, 1),
+        ("/en/support", '<main><a href="/en/reserve-checkout">English</a><a href="/rezervna-kasa?x=1" hreflang="uk">Query</a></main>', False, 1),
     ]
     for route, html, valid, count in cases:
         errors, actual = reserve_link_errors(route, html)
         if (not errors) != valid or actual != count:
             raise AssertionError(f"reserve link fixture mismatch: {route}, {errors}, {actual}")
-    print("  reserve contextual discovery: 9 synthetic cases passed")
+    print("  reserve contextual discovery: 14 synthetic cases passed")
 
 
 def main() -> int:
@@ -973,7 +985,7 @@ def main() -> int:
 
     print("Public SEO uniqueness guard: PASS")
     print(f"  sitemap pages checked: {len(routes)}")
-    print(f"  reserve contextual links: {reserve_direct_links} from {len(reserve_sources_seen)} pages; all 19 reviewed sources present")
+    print(f"  same-language reserve contextual links: {reserve_direct_links} from {len(reserve_sources_seen)} pages; all 19 reviewed sources present")
     print("  every sitemap page has exactly one non-empty title, description and H1")
     print("  title, description and H1 values are unique across public sitemap pages")
     print("  every canonical and og:url matches its sitemap URL exactly")
