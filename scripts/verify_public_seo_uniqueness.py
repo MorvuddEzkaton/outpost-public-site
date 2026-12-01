@@ -997,7 +997,18 @@ def test_locale_contract() -> None:
     verify(INTERFACE_EN, interface, ["en"], purchasing_pair, False)
     verify(INTERFACE_EN, interface - {INTERFACE_UK}, ["en"], interface_pair, False)
     verify(INTERFACE_EN, interface, ["uk"], interface_pair, False)
-    print("  locale contract: 75 synthetic cases passed")
+    reserve_uk = ORIGIN + "/rezervna-kasa"
+    reserve_en = ORIGIN + "/en/reserve-checkout"
+    reserve = interface | {reserve_uk, reserve_en}
+    reserve_pair = sorted([("uk", reserve_uk), ("en", reserve_en)])
+    verify(reserve_uk, interface | {reserve_uk}, ["uk"], [], True)
+    verify(reserve_en, interface | {reserve_uk}, ["en"], [], False)
+    verify(reserve_uk, reserve, ["uk"], reserve_pair, True)
+    verify(reserve_en, reserve, ["en"], reserve_pair, True)
+    verify(reserve_en, reserve, ["en"], offline_pair, False)
+    verify(reserve_en, reserve - {reserve_uk}, ["en"], reserve_pair, False)
+    verify(reserve_en, reserve, ["uk"], reserve_pair, False)
+    print("  locale contract: 82 synthetic cases passed")
     for url, urls, expected in (
         (LITE_EN, active, HOME_UK),
         (LITE_EN, both, HOME_EN),

@@ -2224,8 +2224,8 @@ for (const width of [320,390,1440]) {
       await page.locator("header [data-site-language='en']").click();
       await expect(page).toHaveURL(origin+"/en/offline");
       await page.goto(origin+"/en/support");
-      await page.locator('main a[href="/en/offline#reserve-cash"]').click();
-      await expect(page).toHaveURL(origin+"/en/offline#reserve-cash");
+      await page.locator('main a[href="/en/reserve-checkout"]').click();
+      await expect(page).toHaveURL(origin+"/en/reserve-checkout");
     } finally { await context.close(); }
   });
 }
