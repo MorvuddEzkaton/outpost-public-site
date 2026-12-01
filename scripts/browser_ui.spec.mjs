@@ -2756,7 +2756,8 @@ for(const width of [320,390,1440]){
         const guide=page.locator("#reserve-cash");
         await expect(guide.locator(".reserve-facts>div")).toHaveCount(4);
         await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href","https://outpost.com.ua"+route);
-        await expect(page.locator("#reserve-questions details")).toHaveCount(5);
+        await expect(page.locator("#reserve-questions details")).toHaveCount(7);
+        await expect(page.locator("#outage-scenarios .scenario-card")).toHaveCount(3);
         await expect(page.locator('header [data-site-language="'+(language==="uk"?"en":"uk")+'"]')).toHaveAttribute("href",language==="uk"?"/en/reserve-checkout":"/rezervna-kasa");
         await expect(guide.locator("#reserve-prepare li")).toHaveCount(5);
         await expect(guide.locator("#reserve-during .scenario-card")).toHaveCount(3);
