@@ -11,6 +11,7 @@
     "/license": "/en/license",
     "/oblik-tovariv-u-magazyni": "/en/inventory",
     "/offline-programa-dlya-magazynu": "/en/offline",
+    "/rezervna-kasa": "/en/reserve-checkout",
     "/avtomatyzatsiya-zakupivel-i-skladu": "/en/purchasing",
     "/interfeis": "/en/interface",
     "/polityka-konfidentsiinosti-lite": "/en/lite-privacy"

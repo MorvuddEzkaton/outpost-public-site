@@ -2750,11 +2750,26 @@ for(const width of [320,390,1440]){
     const context=await browser.newContext({viewport:{width,height:900},javaScriptEnabled:false});
     try{
       const page=await context.newPage();
-      for(const [route,language,session,fiscal] of [["/offline-programa-dlya-magazynu","uk","до 8 годин","Резервний запис не є фіскальним чеком."],["/en/offline","en","up to 8 hours","A reserve record is not a fiscal receipt."]]){
+      for(const [route,language,session,fiscal] of [["/rezervna-kasa","uk","до 8 годин","Резервний запис не є фіскальним чеком."],["/en/reserve-checkout","en","up to 8 hours","A reserve record is not a fiscal receipt."]]){
         await page.goto(origin+route);
         await expect(page.locator("html")).toHaveAttribute("lang",language);
         const guide=page.locator("#reserve-cash");
         await expect(guide.locator(".reserve-facts>div")).toHaveCount(4);
+        await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href","https://outpost.com.ua"+route);
+        await expect(page.locator("#reserve-questions details")).toHaveCount(7);
+        if(language==="en"){
+          const question=page.locator("#reserve-questions details").first();
+          const summary=question.locator("summary");
+          await expect(summary.locator(".disclosure-chevron")).toBeVisible();
+          await summary.focus();
+          await page.keyboard.press("Enter");
+          await expect(question).toHaveAttribute("open","");
+          await expect(question.locator("p")).toBeVisible();
+          await page.keyboard.press("Space");
+          await expect(question).not.toHaveAttribute("open","");
+        }
+        await expect(page.locator("#outage-scenarios .scenario-card")).toHaveCount(3);
+        await expect(page.locator('header [data-site-language="'+(language==="uk"?"en":"uk")+'"]')).toHaveAttribute("href",language==="uk"?"/en/reserve-checkout":"/rezervna-kasa");
         await expect(guide.locator("#reserve-prepare li")).toHaveCount(5);
         await expect(guide.locator("#reserve-during .scenario-card")).toHaveCount(3);
         await expect(guide.locator("#reserve-reconcile .scenario-card")).toHaveCount(4);
@@ -2767,7 +2782,7 @@ for(const width of [320,390,1440]){
         await page.goto(origin+(language==="uk"?"/":"/en"));
         const promotion=page.locator("#reserve-checkout-home");
         await expect(promotion.locator(".scenario-card")).toHaveCount(3);
-        await expect(promotion.locator('a[href="'+route+'#reserve-cash"]')).toBeVisible();
+        await expect(promotion.locator('a[href="'+route+'"]')).toBeVisible();
         expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
       }
     }finally{await context.close()}

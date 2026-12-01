@@ -125,7 +125,7 @@ function detailsHtml(items) {
 
 function groupHtml(id, title, items) {
   const reserveGuide = id === "reserve-faq"
-    ? '<p><a href="/offline-programa-dlya-magazynu#reserve-cash">Детальний порядок роботи з резервною касою →</a></p>'
+    ? '<p><a href="/rezervna-kasa">Детальний порядок роботи з резервною касою →</a></p>'
     : id === "lite-faq"
     ? '<p><a href="/bezkoshtovna-programa-dlya-magazynu">Можливості Lite</a> · <a href="/download#lite-download">Завантажити Lite</a></p>'
     : "";
