@@ -1,4 +1,4 @@
-/* Generated from site.css; SHA256 25eb1d8dca240e7b18c381b05f0adfaa52cf2a0436c0d437451f75301f4e85c6; removed 98 legacy-scoped rules. Do not edit. */
+/* Generated from site.css; SHA256 91d175fd5b534c7f49234867905bf46a26975fe04893e165090f3e86000301a1; removed 98 legacy-scoped rules. Do not edit. */
 :root{--blue:#087bff;--ink:#0b1220;--muted:#6d7788;--line:#dfe5ec;--shell:1280px;--dark:#07111b}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:"Segoe UI",Arial,sans-serif;font-weight:400;line-height:1.45;color:var(--ink);background:#fff;text-rendering:optimizeLegibility;-webkit-text-size-adjust:100%}button,input,select,textarea{font:inherit}.shell{width:min(var(--shell),calc(100% - 64px));margin:0 auto}.skip{position:absolute;left:-9999px}.skip:focus{left:20px;top:20px;z-index:999;background:#fff;padding:10px 14px}
 .topbar{position:absolute;inset:0 0 auto;z-index:20;height:68px;color:#fff}.nav-shell{height:68px;display:flex;align-items:center;gap:34px}.brand{color:#fff;text-decoration:none}.brand-word{display:inline-flex;align-items:baseline;font-weight:700;font-size:29px;line-height:1;letter-spacing:-1.25px;white-space:nowrap}.brand-word .brand-pos{color:#1688ff;font:inherit;line-height:inherit;letter-spacing:inherit}.nav{display:flex;gap:30px;align-items:center;margin-left:20px;flex:1}.nav a,.nav-actions{font-size:13px}.nav a{color:rgba(255,255,255,.88);text-decoration:none}.nav a:hover{color:#fff}.nav-actions{display:flex;align-items:center;gap:18px}.download-small{background:var(--blue);color:#fff;text-decoration:none;padding:11px 22px;border-radius:8px;font-weight:700}.lang{font-size:12px}.menu-toggle{display:none;background:none;border:0;color:#fff;font-size:26px}
@@ -925,3 +925,19 @@ body.design-v20 .hero-copy{width:55%!important;max-width:690px!important;positio
 @media(max-width:700px){
 body.design-v20 .hero-approved-bg,body.design-v20 .hero-approved-shade{display:none!important}
 }
+
+/* Reserve checkout guide: scoped shared UA/EN layout, not global card changes. */
+#reserve-checkout-home .reserve-home-action{margin:20px 0 0}
+#reserve-cash .reserve-facts{margin:24px 0 0;grid-template-columns:repeat(4,minmax(0,1fr))}
+#reserve-cash .reserve-guide-block{margin-top:34px;scroll-margin-top:100px;min-width:0}
+#reserve-cash .reserve-guide-block h3{font-size:clamp(21px,2.2vw,28px);line-height:1.25;margin:0 0 16px;color:#17283c}
+#reserve-cash .reserve-guide-block>p{font-size:15px;line-height:1.65;color:#33445a;margin:0 0 16px}
+#reserve-cash .reserve-guide-block ol{margin:0;padding:8px 22px 8px 44px;border:1px solid #dce5ee;background:#fff;border-radius:14px;color:#33445a;line-height:1.65;font-size:15px}
+#reserve-cash .reserve-guide-block ol li{padding:14px 0;overflow-wrap:anywhere}
+#reserve-cash .reserve-guide-block ol li+li{border-top:1px solid #e4ebf2}
+#reserve-cash .reserve-guide-block ol li::marker{font-weight:700;color:#176bc2}
+#reserve-cash .reserve-guide-block ol strong{color:#17283c}
+#reserve-cash .reserve-guide-block .scenario-card h4{font-size:18px;line-height:1.28;margin:0 0 8px;color:#17283c;overflow-wrap:anywhere}
+#reserve-cash .contract-note{font-size:15px;line-height:1.65}
+@media(max-width:900px){#reserve-cash .reserve-facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){#reserve-cash .reserve-facts{grid-template-columns:1fr}#reserve-cash .reserve-guide-block ol{padding:6px 16px 6px 34px}#reserve-cash .reserve-guide-block{margin-top:28px}}
