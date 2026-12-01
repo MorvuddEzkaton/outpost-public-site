@@ -36,7 +36,8 @@ jobs:
           for job in 141724541239 141749539005 141868265203 142519121988 142533296404; do
             gh api "repos/$repo/actions/jobs/$job" > "$RUNNER_TEMP/job-$job.json"
             jq -e '.name == "submit-after-production" and .status == "completed" and .conclusion == "success" and any(.steps[]; .name == "Submit changed public URLs to IndexNow" and .conclusion == "success")' "$RUNNER_TEMP/job-$job.json"
-            gh api "repos/$repo/actions/jobs/$job/logs" > "$RUNNER_TEMP/receipt-$job.txt"
+            # Capture raw logs only to a private temporary file; never render terminal escapes.
+            gh api --allow-escape-sequences "repos/$repo/actions/jobs/$job/logs" > "$RUNNER_TEMP/receipt-$job.txt"
           done
           python scripts/reconcile_indexnow_20261130.py --head "$head" --receipt-log "$RUNNER_TEMP/receipt-141724541239.txt" --receipt-log "$RUNNER_TEMP/receipt-141749539005.txt" --receipt-log "$RUNNER_TEMP/receipt-141868265203.txt" --receipt-log "$RUNNER_TEMP/receipt-142519121988.txt" --receipt-log "$RUNNER_TEMP/receipt-142533296404.txt" > "$RUNNER_TEMP/recovery.json"
           cat "$RUNNER_TEMP/recovery.json"
