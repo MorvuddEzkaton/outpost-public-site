@@ -2762,6 +2762,12 @@ for(const width of [320,390,1440]){
         await expect(guide).toContainText(fiscal);
         await expect(guide).toContainText("JSON");
         await expect(guide.locator('a[href="https://reserve.outpost.com.ua/"]')).toBeVisible();
+        await expect(guide.locator("#reserve-prepare h3")).toHaveCSS("color","rgb(23, 40, 60)");
+        expect(await guide.locator(".reserve-facts").evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(" ").length)).toBe(width<=480?1:4);
+        await page.goto(origin+(language==="uk"?"/":"/en"));
+        const promotion=page.locator("#reserve-checkout-home");
+        await expect(promotion.locator(".scenario-card")).toHaveCount(3);
+        await expect(promotion.locator('a[href="'+route+'#reserve-cash"]')).toBeVisible();
         expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
       }
     }finally{await context.close()}
