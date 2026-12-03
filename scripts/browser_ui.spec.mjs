@@ -2857,3 +2857,25 @@ test("Commercial scenario links preserve reviewed contextual navigation without 
     }
   }finally{await context.close()}
 });
+
+test("FOP accounting landing directs visitors to the dedicated installer and checksum without JavaScript",async ({browser})=>{
+  const context=await browser.newContext({viewport:{width:390,height:900},javaScriptEnabled:false});
+  try{
+    const page=await context.newPage();
+    const source="/buhgalterska-programa-dlya-fop";
+    for(const section of [".scenario-hero",".scenario-cta"]){
+      await page.goto(origin+source);
+      await expect(page.locator(".scenario-hero-copy")).toContainText("не каса магазину чи універсальний сервіс подання податкової звітності ФОП");
+      const link=page.locator('main '+section+' a[href="/buhgalteriya#accounting-download"]');
+      await expect(link).toBeVisible();
+      await link.click();
+      await expect(page).toHaveURL(origin+"/buhgalteriya#accounting-download");
+      const download=page.locator("#accounting-download");
+      await expect(download.locator("h2")).toBeVisible();
+      await expect(download).toContainText("не має Authenticode-підпису");
+      await expect(download.locator('a[download][href$=".exe"]')).toBeVisible();
+      await expect(download.locator('a[href$=".sha256.txt"]')).toBeVisible();
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+    }
+  }finally{await context.close()}
+});
