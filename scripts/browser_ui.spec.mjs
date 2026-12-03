@@ -2814,14 +2814,22 @@ test("Retail scenario pages link directly to the reserve checkout guide without 
     const page=await context.newPage();
     for(const route of ["/programa-dlya-kasy-windows","/avtomatyzatsiya-magazynu","/avtomatyzatsiya-rozdribnoi-torgivli"]){
       await page.goto(origin+route);
-      const link=page.locator('main a[href="/rezervna-kasa"]');
-      await expect(link).toHaveCount(1);
-      const disclosure=link.locator("xpath=ancestor::details[1]");
-      if(await disclosure.count()&&!(await disclosure.getAttribute("open")!==null))await disclosure.locator("summary").click();
-      await expect(link).toBeVisible();
-      await link.click();
-      await expect(page).toHaveURL(origin+"/rezervna-kasa");
-      await expect(page.locator("#reserve-cash")).toBeVisible();
+      const links=page.locator('main a[href="/rezervna-kasa"]');
+      await expect(links.first()).toBeAttached();
+      const count=await links.count();
+      if(route==="/avtomatyzatsiya-magazynu"){
+        await expect(page.locator('#grocery-store-workflow a[href="/rezervna-kasa"]')).toBeVisible();
+      }
+      for(let i=0;i<count;i++){
+        if(i>0)await page.goto(origin+route);
+        const link=links.nth(i);
+        const disclosure=link.locator("xpath=ancestor::details[1]");
+        if(await disclosure.count()&&(await disclosure.getAttribute("open"))===null)await disclosure.locator("summary").click();
+        await expect(link).toBeVisible();
+        await link.click();
+        await expect(page).toHaveURL(origin+"/rezervna-kasa");
+        await expect(page.locator("#reserve-cash")).toBeVisible();
+      }
     }
   }finally{await context.close()}
 });
