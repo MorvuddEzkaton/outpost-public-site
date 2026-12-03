@@ -2894,7 +2894,8 @@ test("Retail owner links lead to director reporting and transparent automation c
     await expect(page).toHaveURL(origin+"/kabinet-dyrektora");
     await expect(page.locator("main h1")).toContainText("Кабінет директора");
     await page.goto(origin+source);
-    const costs=page.locator('main .scenario-cta a[href="/avtomatyzatsiya-magazynu#store-automation-cost"]');
+    const costs=page.locator('main .scenario-related a[href="/avtomatyzatsiya-magazynu#store-automation-cost"]');
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
     await expect(costs).toBeVisible();
     await costs.click();
     await expect(page).toHaveURL(origin+"/avtomatyzatsiya-magazynu#store-automation-cost");
