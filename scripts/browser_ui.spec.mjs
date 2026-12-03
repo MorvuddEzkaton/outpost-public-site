@@ -2879,3 +2879,30 @@ test("FOP accounting landing directs visitors to the dedicated installer and che
     }
   }finally{await context.close()}
 });
+
+test("Retail owner links lead to director reporting and transparent automation costs without JavaScript",async ({browser})=>{
+  const context=await browser.newContext({viewport:{width:390,height:900},javaScriptEnabled:false});
+  try{
+    const page=await context.newPage();
+    const source="/avtomatyzatsiya-rozdribnoi-torgivli";
+    await page.goto(origin+source);
+    const owner=page.locator("#retail-sales-workflow .scenario-card").filter({has:page.getByRole("heading",{name:"Власник: результати продажів",exact:true})});
+    const director=owner.locator('a[href="/kabinet-dyrektora"]');
+    await expect(director).toBeVisible();
+    await expect(owner.locator('a[href="/avtomatyzatsiya-zakupivel-i-skladu"]')).toHaveCount(0);
+    await director.click();
+    await expect(page).toHaveURL(origin+"/kabinet-dyrektora");
+    await expect(page.locator("main h1")).toContainText("Кабінет директора");
+    await page.goto(origin+source);
+    const costs=page.locator('main .scenario-related a[href="/avtomatyzatsiya-magazynu#store-automation-cost"]');
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+    await expect(costs).toBeVisible();
+    await costs.click();
+    await expect(page).toHaveURL(origin+"/avtomatyzatsiya-magazynu#store-automation-cost");
+    const section=page.locator("#store-automation-cost");
+    await expect(section.locator("h2")).toBeVisible();
+    await expect(section).toContainText("2 000 грн");
+    await expect(section).toContainText("4 000 грн");
+    await expect(section).toContainText("зовнішні послуги можуть мати власну вартість");
+  }finally{await context.close()}
+});
