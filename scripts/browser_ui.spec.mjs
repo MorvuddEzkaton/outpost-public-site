@@ -2833,3 +2833,27 @@ test("Retail scenario pages link directly to the reserve checkout guide without 
     }
   }finally{await context.close()}
 });
+
+test("Commercial scenario links preserve reviewed contextual navigation without JavaScript",async ({browser})=>{
+  const context=await browser.newContext({viewport:{width:390,height:900},javaScriptEnabled:false});
+  try{
+    const page=await context.newPage();
+    const routes=[
+      ["/features","#sales","/avtomatyzatsiya-rozdribnoi-torgivli"],
+      ["/oblik-tovariv-u-magazyni",".scenario-hero","/avtomatyzatsiya-zakupivel-i-skladu"],
+      ["/avtomatyzatsiya-magazynu","#store-automation-scenarios","/avtomatyzatsiya-rozdribnoi-torgivli"],
+      ["/programa-dlya-nevelykogo-magazynu",".scenario-section.soft","/avtomatyzatsiya-magazynu#grocery-store-workflow"]
+    ];
+    for(const [source,section,target] of routes){
+      await page.goto(origin+source);
+      const link=page.locator('main '+section+' a[href="'+target+'"]').first();
+      await expect(link).toBeVisible();
+      await link.click();
+      await expect(page).toHaveURL(origin+target);
+      const [path,fragment]=target.split("#");
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href","https://outpost.com.ua"+path);
+      await expect(page.locator("html")).toHaveAttribute("lang","uk");
+      await expect(page.locator(fragment?"#"+fragment+" h2":"main h1")).toBeVisible();
+    }
+  }finally{await context.close()}
+});
