@@ -722,6 +722,9 @@ test("demo customer debt ledger tracks repayment and write-off", async ({ browse
   test.setTimeout(60_000);
   const context = await browser.newContext({ viewport: { width: 1440, height: 960 } });
   const page = await context.newPage();
+  // The generated demo month includes today\'s activity up to the current time.
+  // Freeze Date (not timers) so initial and reset seeds use identical inputs.
+  await page.clock.setFixedTime(new Date("2026-12-06T12:00:00Z"));
   const pageErrors = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
 
@@ -819,6 +822,35 @@ test("demo customer debt ledger tracks repayment and write-off", async ({ browse
   expect(resetDebt.debt).toBe(target.debt);
   expect(resetDebt.writeOffCount).toBe(0);
   expect(resetDebt.manualRepayments).toBe(target.seededRepayments);
+
+  // A later reset intentionally regenerates a different partial day, not the old balance.
+  const later = "2026-12-06T18:00:00Z";
+  await page.clock.setFixedTime(new Date(later));
+  const expectedLater = await page.evaluate((reference) => {
+    const seed = window.OUTPOST_DEMO_PROFILE.buildMonth(window.OUTPOST_DEMO_PRODUCTS, new Date(reference));
+    return {
+      generatedAt: seed.datasetMeta.generatedAt,
+      customers: seed.customers.map(c => ({id:c.id,debt:c.debt})),
+      repayments: seed.cashMovements.filter(m => m.type === "DebtRepayment"),
+    };
+  }, later);
+  await page.locator('[data-view="customers"]').click();
+  await page.locator('[data-customer-id="' + target.id + '"]').click();
+  await page.locator("#repay-amount").fill(repayment.toFixed(2));
+  await page.locator("#repay-debt").click();
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.locator("[data-reset-demo]").first().click();
+  const laterReset = await page.evaluate(() => {
+    const state = window.OUTPOST_DEMO_API.getState();
+    return {
+      generatedAt: state.datasetMeta.generatedAt,
+      customers: state.customers.map(c => ({id:c.id,debt:c.debt})),
+      repayments: state.cashMovements.filter(m => m.type === "DebtRepayment"),
+      writeOffCount: state.debtWriteOffs?.length || 0,
+    };
+  });
+  expect(laterReset).toEqual({...expectedLater, writeOffCount:0});
+
 
   expect(pageErrors, pageErrors.join("\n")).toEqual([]);
   await context.close();
