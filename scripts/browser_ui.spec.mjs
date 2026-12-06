@@ -1535,7 +1535,7 @@ test("feature cards deep-link to the existing inventory and loyalty screenshot t
   ];
   for (const item of cases) {
     await page.goto(origin + "/features", {waitUntil:"load"});
-    const link = page.locator('main a[href="' + item.href + '"]');
+    const link = page.locator('main a[href="' + item.href + '"]:not(#feature-learning a)');
     await expect(link).toHaveCount(1);
     await link.click();
     await expect(page).toHaveURL(origin + item.href);
@@ -3033,7 +3033,7 @@ for(const route of ["/interfeis","/modules","/oblik-tovariv-u-magazyni"]){
 
 
 test("Features learning cards are usable without JavaScript and use real guide links",async ({browser})=>{
-  const topics=[["first-sale","Перший продаж","/programa-dlya-kasy-windows#sale-tour-heading"],["mixed-payment","Змішана оплата","/avtomatyzatsiya-rozdribnoi-torgivli#retail-mixed-payment-example"],["returns","Повернення товару","/avtomatyzatsiya-rozdribnoi-torgivli#retail-sales-workflow"],["debt","Продаж у борг","/prodazh-v-borg#debt-sale-gallery"],["catalog","Каталог, штрихкоди й ціни","/interfeis#products"],["purchase","Закупівля і часткове приймання","/avtomatyzatsiya-zakupivel-i-skladu#partial-delivery-example"],["inventory","Інвентаризація","/oblik-tovariv-u-magazyni#inventory-tour"],["writeoff","Списання","/oblik-tovariv-u-magazyni#writeoff-tour"],["loyalty","Акції та бонуси","/avtomatyzatsiya-rozdribnoi-torgivli#loyalty-tour"],["batch","Партії та FEFO","/modules#batch-registry-tour"],["fiscal","ПРРО та апаратний РРО","/support#fiscal-faq"],["management","Кабінет директора","/kabinet-dyrektora#director-tour"],["backup","Резервні копії й оновлення","/support#program_backup"],["reserve","Резервна каса на телефоні","/rezervna-kasa#reserve-reconcile"],["accounting","OutPOSt Бухгалтерія","/buhgalteriya#outpost-import"]];
+  const topics=[["first-sale","Перший продаж","/programa-dlya-kasy-windows#sale-tour-heading"],["mixed-payment","Змішана оплата","/avtomatyzatsiya-rozdribnoi-torgivli#retail-mixed-payment-example"],["returns","Повернення товару","/avtomatyzatsiya-rozdribnoi-torgivli#retail-sales-workflow"],["debt","Продаж у борг","/prodazh-v-borg#debt-sale-gallery"],["catalog","Каталог, штрихкоди й ціни","/interfeis#products"],["purchase","Закупівля і часткове приймання","/avtomatyzatsiya-zakupivel-i-skladu#partial-delivery-example"],["inventory","Інвентаризація","/oblik-tovariv-u-magazyni#inventory-tour"],["writeoff","Списання","/oblik-tovariv-u-magazyni#writeoff-tour"],["loyalty","Акції та бонуси","/avtomatyzatsiya-rozdribnoi-torgivli#loyalty-tour"],["batch","Партії та FEFO","/modules#batch-registry-tour"],["fiscal","ПРРО та апаратний РРО","/support#fiscal-faq"],["management","Кабінет директора","/kabinet-dyrektora#director-tour"],["backup","Резервні копії й оновлення","/support#updates-faq"],["reserve","Резервна каса на телефоні","/rezervna-kasa#reserve-reconcile"],["accounting","OutPOSt Бухгалтерія","/buhgalteriya#outpost-import"]];
   for(const width of [320,390,1440]){
     const context=await browser.newContext({viewport:{width,height:900},javaScriptEnabled:false});
     try{
@@ -3065,10 +3065,36 @@ test("Features learning cards are usable without JavaScript and use real guide l
   try{
     const page=await context.newPage();
     for(const [, ,target] of topics){
-      const response=await page.goto(origin+target,{waitUntil:"domcontentloaded"});
-      expect(response?.status()).toBe(200);
+      const response=await page.request.get(origin+target.split("#")[0]);
+      expect(response.status()).toBe(200);
+      await page.goto(origin+target,{waitUntil:"domcontentloaded"});
       const id=target.split("#")[1];
       await expect(page.locator('[id="'+id+'"]')).toHaveCount(1);
     }
   }finally{await context.close();}
+});
+
+
+test("Learning hub opens the first sale lesson and a native self-check on mobile and desktop",async({browser})=>{
+  for(const width of [320,390,1440]){
+    const context=await browser.newContext({viewport:{width,height:900},javaScriptEnabled:false});
+    try{
+      const page=await context.newPage();
+      await page.goto(origin+"/features",{waitUntil:"domcontentloaded"});
+      await page.locator('#feature-learning a[href="/navchannia"]').click();
+      await expect(page).toHaveURL(origin+"/navchannia");
+      await expect(page.getByRole("heading",{level:1,name:"Навчання OutPOSt"})).toBeVisible();
+      await expect(page.locator("ol.learning-map li")).toHaveCount(16);
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
+      await page.getByRole("link",{name:"Почати перший урок"}).click();
+      await expect(page).toHaveURL(origin+"/navchannia-persha-zmina-i-prodazh");
+      await expect(page.locator("#lesson-steps .learning-step")).toHaveCount(5);
+      const summary=page.locator("summary").first();
+      await summary.focus();
+      await page.keyboard.press("Enter");
+      await expect(page.getByText("65 грн:",{exact:false})).toBeVisible();
+      await expect(page.getByRole("link",{name:"Відкрити спрощене онлайн-демо"})).toHaveAttribute("href","/demo");
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
+    } finally {await context.close();}
+  }
 });
