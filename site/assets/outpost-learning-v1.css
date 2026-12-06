@@ -1,0 +1,39 @@
+.outpost-learning{color:#152538;background:#fff;overflow-wrap:anywhere}
+.outpost-learning .learning-reading{max-width:56rem;margin-inline:auto}
+.outpost-learning .learning-hero{background:#eaf3fb;padding:clamp(2rem,6vw,4rem) 0}
+.outpost-learning h1{font-size:clamp(2rem,5vw,4rem);line-height:1.09;margin:.25em 0}
+.outpost-learning h2{font-size:clamp(1.35rem,3vw,2rem);margin:0 0 .55em;color:#152538}
+.outpost-learning h3{font-size:1.12rem;color:#152538;margin:0 0 .5em}
+.outpost-learning p{line-height:1.6;margin:.6rem 0 1rem}
+.outpost-learning .learning-kicker{color:#155481;font-weight:700;letter-spacing:.03em}
+.outpost-learning .learning-section{padding:clamp(1.5rem,4vw,3rem) 0;border-top:1px solid #dbe5ee}
+.outpost-learning .learning-actions,.outpost-learning .crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem 1rem}
+.outpost-learning a:not(.btn){color:#095375;text-decoration:underline;text-underline-offset:3px}
+.outpost-learning .learning-actions a,.outpost-learning summary{min-height:44px;align-content:center}
+.outpost-learning .learning-actions .btn-primary{white-space:normal;background:#075587;color:#fff}
+.outpost-learning :is(a,summary):focus-visible{outline:3px solid #135a87;outline-offset:4px}
+.outpost-learning .learning-roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.8rem}
+.outpost-learning .learning-roles article,.outpost-learning .learning-map li,.outpost-learning .learning-note,.outpost-learning details{border:1px solid #d4e1eb;border-radius:.75rem;padding:.9rem 1rem;background:#f5f9fc}
+.outpost-learning .learning-map{list-style:none;display:grid;gap:.5rem;padding:0;margin:1rem 0}
+.outpost-learning .learning-map li,.outpost-learning .learning-step{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:.45rem .8rem}
+.outpost-learning .learning-step{margin:1.5rem 0}
+.outpost-learning .learning-number{display:inline-grid;place-items:center;min-width:2.2rem;min-height:2.2rem;border-radius:.5rem;background:#d9eaf8;color:#174965;font-weight:700}
+.outpost-learning .learning-chip{color:#3c5368;font-size:.92em}
+.outpost-learning details{margin:.75rem 0}.outpost-learning summary{cursor:pointer;font-weight:700}
+.outpost-learning .learning-note{border-inline-start:4px solid #217396}
+
+.outpost-learning .crumbs > span{color:#303f4d}
+.outpost-learning .learning-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;padding-block:1.5rem 3rem}
+.outpost-learning .learning-content{min-width:0}
+.outpost-learning .learning-sidebar{align-self:start;background:#f5f9fc;border:1px solid #d4e1eb;border-radius:.75rem;padding:.75rem 1rem}
+.outpost-learning .learning-sidebar-title{font-size:1.1rem;font-weight:750;margin:.15rem 0 .35rem}
+.outpost-learning .learning-sidebar ul{display:flex;flex-wrap:wrap;gap:0 .9rem;list-style:none;padding:0;margin:0}
+.outpost-learning .learning-sidebar a{display:flex;align-items:center;min-height:44px}
+.outpost-learning :is(article,section)[id]{scroll-margin-top:7rem}
+.outpost-learning :target > .learning-reading > h2,.outpost-learning :target > .learning-reading > h3,.outpost-learning article:target #first-lesson-title{text-decoration:underline;text-decoration-color:#89bddd;text-underline-offset:.2em}
+.outpost-learning #lesson-steps{border-top:0;padding-top:.25rem}
+@media(min-width:900px){
+  .outpost-learning .learning-layout{grid-template-columns:minmax(12rem,16rem) minmax(0,1fr);gap:clamp(1.4rem,4vw,4rem)}
+  .outpost-learning .learning-sidebar{position:sticky;top:6rem;max-height:calc(100vh - 7rem);overflow:auto}
+  .outpost-learning .learning-sidebar ul{display:block}
+}
