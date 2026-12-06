@@ -1,0 +1,20 @@
+name: Public Microsoft Store catalog snapshot (diagnostic only)
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/store-catalog-diagnostic.yml'
+      - 'scripts/audit_public_store_catalog.py'
+permissions:
+  contents: read
+jobs:
+  catalog:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Read public Store metadata only
+        run: python3 scripts/audit_public_store_catalog.py
+      - if: always()
+        run: git diff --exit-code -- site
