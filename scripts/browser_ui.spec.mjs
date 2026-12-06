@@ -1207,7 +1207,7 @@ test("promotions and loyalty walkthrough shows six real stages with explicit dis
   const figures = slider.locator("figure.tour-shot");
   await expect(figures).toHaveCount(6);
   await expect(slider.locator(".live-shot-dots")).toHaveCount(0);
-  await expect(tour.getByText("Від правила акції до бонусів і статистики")).toBeVisible();
+  await expect(tour.getByRole("heading",{name:"Автоматизація програми лояльності: від акцій до бонусів і статистики",exact:true})).toBeVisible();
   await expect(tour.locator(".tour-eyebrow")).toHaveText("РЕАЛЬНИЙ СЦЕНАРІЙ · АКЦІЇ ТА ЛОЯЛЬНІСТЬ");
   await expect(tour.locator(".tour-note")).toContainText("бонуси в OutPOSt — це знижка");
   await expect(tour.locator(".tour-note")).toContainText("вони не складаються");
@@ -2887,6 +2887,35 @@ test("FOP accounting landing directs visitors to the dedicated installer and che
       expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
     }
   }finally{await context.close()}
+});
+
+test("Loyalty links connect commercial hub and retail workflow to the real six-frame tour without JavaScript",async ({browser})=>{
+  const retail="/avtomatyzatsiya-rozdribnoi-torgivli";
+  const hub="/avtomatyzatsiya-magazynu";
+  for(const width of [320,390,1440]){
+    const context=await browser.newContext({viewport:{width,height:900},javaScriptEnabled:false});
+    try{
+      const page=await context.newPage();
+      await page.goto(origin+hub);
+      const link=page.locator('main .scenario-card a[href="'+retail+'#loyalty-tour"]');
+      await expect(link).toHaveCount(1);
+      await expect(link).toBeVisible();
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+      await link.click();
+      await expect(page).toHaveURL(origin+retail+"#loyalty-tour");
+      const tour=page.locator("#loyalty-tour");
+      await expect(tour.locator("h2")).toContainText("Автоматизація програми лояльності");
+      await expect(tour.locator(".tour-shot a[href$='.webp']")).toHaveCount(6);
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href","https://outpost.com.ua"+retail);
+      await page.goto(origin+retail);
+      const card=page.locator("#retail-sales-workflow .scenario-card").filter({has:page.getByRole("heading",{name:"Клієнт: знижки й бонуси",exact:true})});
+      await expect(card.locator('a[href="/prodazh-v-borg"]')).toBeVisible();
+      await card.locator('a[href="#loyalty-tour"]').click();
+      await expect(page).toHaveURL(origin+retail+"#loyalty-tour");
+      await expect(tour.locator("h2")).toBeVisible();
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+    }finally{await context.close()}
+  }
 });
 
 test("Retail owner links lead to director reporting and transparent automation costs without JavaScript",async ({browser})=>{
