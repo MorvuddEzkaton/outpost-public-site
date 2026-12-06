@@ -3030,3 +3030,45 @@ for(const route of ["/interfeis","/modules","/oblik-tovariv-u-magazyni"]){
     }
   });
 }
+
+
+test("Features learning cards are usable without JavaScript and use real guide links",async ({browser})=>{
+  const topics=[["first-sale","Перший продаж","/programa-dlya-kasy-windows#sale-tour-heading"],["mixed-payment","Змішана оплата","/avtomatyzatsiya-rozdribnoi-torgivli#retail-mixed-payment-example"],["returns","Повернення товару","/avtomatyzatsiya-rozdribnoi-torgivli#retail-sales-workflow"],["debt","Продаж у борг","/prodazh-v-borg#debt-sale-gallery"],["catalog","Каталог, штрихкоди й ціни","/interfeis#products"],["purchase","Закупівля і часткове приймання","/avtomatyzatsiya-zakupivel-i-skladu#partial-delivery-example"],["inventory","Інвентаризація","/oblik-tovariv-u-magazyni#inventory-tour"],["writeoff","Списання","/oblik-tovariv-u-magazyni#writeoff-tour"],["loyalty","Акції та бонуси","/avtomatyzatsiya-rozdribnoi-torgivli#loyalty-tour"],["batch","Партії та FEFO","/modules#batch-registry-tour"],["fiscal","ПРРО та апаратний РРО","/support#fiscal-faq"],["management","Кабінет директора","/kabinet-dyrektora#director-tour"],["backup","Резервні копії й оновлення","/support#program_backup"],["reserve","Резервна каса на телефоні","/rezervna-kasa#reserve-reconcile"],["accounting","OutPOSt Бухгалтерія","/buhgalteriya#outpost-import"]];
+  for(const width of [320,390,1440]){
+    const context=await browser.newContext({viewport:{width,height:900},javaScriptEnabled:false});
+    try{
+      const page=await context.newPage();
+      await page.goto(origin+"/features",{waitUntil:"domcontentloaded"});
+      await page.locator('.page-hero a[href="#feature-learning"]').click();
+      await expect(page).toHaveURL(origin+"/features#feature-learning");
+      const learning=page.locator("#feature-learning");
+      const cards=learning.locator("[data-feature-lessons] > details");
+      await expect(cards).toHaveCount(topics.length);
+      for(const [id,title,target] of topics){
+        const card=learning.locator("#learn-"+id);
+        const summary=card.locator("summary");
+        await expect(summary).toHaveText(title);
+        await expect(card).not.toHaveAttribute("open","");
+        await summary.focus();
+        await page.keyboard.press("Enter");
+        await expect(card).toHaveAttribute("open","");
+        await expect(card.locator("ol > li")).toHaveCount(3);
+        const link=card.locator('a[href="'+target+'"]');
+        await expect(link).toBeVisible();
+        expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
+        await summary.press("Enter");
+        await expect(card).not.toHaveAttribute("open","");
+      }
+    }finally{await context.close();}
+  }
+  const context=await browser.newContext({javaScriptEnabled:false});
+  try{
+    const page=await context.newPage();
+    for(const [, ,target] of topics){
+      const response=await page.goto(origin+target,{waitUntil:"domcontentloaded"});
+      expect(response?.status()).toBe(200);
+      const id=target.split("#")[1];
+      await expect(page.locator('[id="'+id+'"]')).toHaveCount(1);
+    }
+  }finally{await context.close();}
+});
