@@ -5,7 +5,7 @@ import path from "node:path";
 import {fileURLToPath} from "node:url";
 import crypto from "node:crypto";
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"..");
-export function buildScopedCss(source){
+export function buildScopedCss(source, canOmit=null){
   const legacy=/^(?:body)?\.(?:design-v16|veteran-v16|design-v17)(?=[\s.:[>#~+]|$)/;
   let removed=0;
   function scan(s,start,stops){
@@ -41,7 +41,7 @@ export function buildScopedCss(source){
       if(close===s.length)throw Error("Unclosed CSS block");
       const header=s.slice(i,end),body=s.slice(end+1,close);
       if(/^@media\b/i.test(header))out+=header+"{"+rewrite(body)+"}";
-      else if(!header.startsWith("@")&&header.split(",").every(sel=>legacy.test(sel.trim()))){removed++;}
+      else if(!header.startsWith("@")&&(canOmit?canOmit(header):header.split(",").every(sel=>legacy.test(sel.trim())))){removed++;}
       else out+=s.slice(i,close+1);
       i=close+1;
     }
