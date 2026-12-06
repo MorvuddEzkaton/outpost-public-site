@@ -3075,13 +3075,16 @@ test("Features learning cards are usable without JavaScript and use real guide l
 });
 
 
-test("One course page supports sidebar, direct lesson links and self-check without JavaScript",async({browser})=>{
-  for(const width of [320,390,1440]){
+for(const width of [320,390,1440]){
+  test(`One course page supports sidebar, direct lesson links and self-check without JavaScript at ${width}px`,async({browser})=>{
     const context=await browser.newContext({viewport:{width,height:900},javaScriptEnabled:false});
     try{
       const page=await context.newPage();
+      page.setDefaultTimeout(5000);
       await page.goto(origin+"/features",{waitUntil:"domcontentloaded"});
-      await page.locator('#feature-learning a[href="/navchannia"]').click();
+      const entry=page.locator('#feature-learning a[href="/navchannia"]');
+      await expect(entry).toBeVisible();
+      await entry.press("Enter");
       await expect(page).toHaveURL(origin+"/navchannia");
       await expect(page.getByRole("heading",{level:1,name:"Навчання OutPOSt"})).toBeVisible();
       await expect(page.locator("ol.learning-map li")).toHaveCount(16);
@@ -3096,18 +3099,21 @@ test("One course page supports sidebar, direct lesson links and self-check witho
       await first.press("Enter");
       const deepLink=origin+"/navchannia#persha-zmina-i-prodazh";
       await expect(page).toHaveURL(deepLink);
-      const response=await page.reload({waitUntil:"domcontentloaded"});
-      expect(response.status()).toBe(200);
-      await expect(page.locator("article:target h2").first()).toHaveText("Перша зміна і продаж");
-      await sidebar.getByRole("link",{name:"Перевірте себе"}).click();
+      const reopened=await context.newPage();
+      reopened.setDefaultTimeout(5000);
+      const response=await reopened.goto(deepLink,{waitUntil:"domcontentloaded"});
+      expect(response.ok()).toBe(true);
+      await expect(reopened.locator("article:target h2").first()).toHaveText("Перша зміна і продаж");
+      await reopened.close();
+      await sidebar.getByRole("link",{name:"Перевірте себе"}).press("Enter");
       await expect(page).toHaveURL(origin+"/navchannia#lesson-check");
       await expect(page.locator("#lesson-steps .learning-step")).toHaveCount(5);
-      const summary=page.locator("summary").first();
+      const summary=page.locator("#lesson-check summary").first();
       await summary.focus();
       await page.keyboard.press("Enter");
       await expect(page.getByText("65 грн:",{exact:false})).toBeVisible();
       await expect(page.getByRole("link",{name:"Відкрити спрощене онлайн-демо"})).toHaveAttribute("href","/demo");
       expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
     } finally {await context.close();}
-  }
-});
+  });
+}
