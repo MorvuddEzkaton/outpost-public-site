@@ -1,0 +1,24 @@
+name: Measure scoped CSS parity (diagnostic only)
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/scoped-css-parity-diagnostic.yml'
+      - 'scripts/audit_scoped_css.spec.mjs'
+permissions:
+  contents: read
+jobs:
+  measure:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24'
+      - run: npm install --no-save --no-package-lock @playwright/test@1.55.0
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test scripts/audit_scoped_css.spec.mjs --reporter=line --workers=1
+      - if: always()
+        run: git diff --exit-code -- site
