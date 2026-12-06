@@ -1,0 +1,41 @@
+name: Measure scoped CSS transfer and public identity (diagnostic only)
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/scoped-css-transfer-diagnostic.yml'
+      - 'scripts/audit_scoped_css_transfer.mjs'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  measure:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Measure exact source blobs and cache assumptions
+        run: node scripts/audit_scoped_css_transfer.mjs
+      - name: Verify accepted public CSS only if both exact production runs succeeded
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          expected=63345ee5360291684b5b512d9320ae43510d2448
+          current=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          if [ "$current" != "$expected" ]; then
+            echo "CSS_LIVE_DEFERRED main not exact"
+            exit 0
+          fi
+          for run in 47648890138 47648890121; do
+            state=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" --jq '[.head_sha,.conclusion] | @tsv')
+            if [ "$state" != "$(printf '%s\tsuccess' "$expected")" ]; then
+              echo "CSS_LIVE_DEFERRED production acceptance incomplete"
+              exit 0
+            fi
+          done
+          node scripts/audit_scoped_css_transfer.mjs --live
+      - if: always()
+        run: git diff --exit-code -- site
