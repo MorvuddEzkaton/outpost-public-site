@@ -1,0 +1,24 @@
+name: Measure gallery lossless re-encoding (diagnostic only)
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/gallery-lossless-diagnostic.yml'
+      - 'scripts/audit_gallery_lossless.py'
+
+permissions:
+  contents: read
+
+jobs:
+  measure:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Audit lossless candidates in memory
+        run: python3 scripts/audit_gallery_lossless.py
+      - name: Ensure tracked files unchanged
+        if: always()
+        run: git diff --exit-code -- site
