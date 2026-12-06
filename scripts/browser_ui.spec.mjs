@@ -2867,6 +2867,37 @@ test("Commercial scenario links preserve reviewed contextual navigation without 
   }finally{await context.close()}
 });
 
+test("Accounting source cards connect to the corresponding operational scenarios without JavaScript",async ({browser})=>{
+  const source="/buhgalterskyi-oblik-dlya-magazynu";
+  const journeys=[
+    ["Продажі та повернення","/avtomatyzatsiya-rozdribnoi-torgivli","retail-sales-workflow"],
+    ["Закупівлі й постачальники","/avtomatyzatsiya-zakupivel-i-skladu","partial-delivery-example"],
+    ["Запаси","/oblik-tovariv-u-magazyni","inventory-tour"]
+  ];
+  for(const width of [320,390,1440]){
+    const context=await browser.newContext({viewport:{width,height:900},javaScriptEnabled:false});
+    try{
+      const page=await context.newPage();
+      for(const [heading,route,fragment] of journeys){
+        await page.goto(origin+source);
+        await expect(page.locator("main h1")).toHaveText("Бухгалтерський облік для магазину");
+        await expect(page.locator('.scenario-hero a[href="/buhgalteriya"]')).not.toHaveCount(0);
+        const card=page.locator("main .scenario-card").filter({has:page.getByRole("heading",{name:heading,exact:true})});
+        await expect(card).toHaveCount(1);
+        const link=card.locator('a[href="'+route+'#'+fragment+'"]');
+        await expect(link).toBeVisible();
+        expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+        await link.click();
+        await expect(page).toHaveURL(origin+route+"#"+fragment);
+        await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href","https://outpost.com.ua"+route);
+        await expect(page.locator("html")).toHaveAttribute("lang","uk");
+        await expect(page.locator("#"+fragment+" h2")).toBeVisible();
+        expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+      }
+    }finally{await context.close()}
+  }
+});
+
 test("FOP accounting landing directs visitors to the dedicated installer and checksum without JavaScript",async ({browser})=>{
   const context=await browser.newContext({viewport:{width:390,height:900},javaScriptEnabled:false});
   try{
