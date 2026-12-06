@@ -1623,9 +1623,9 @@ test("CSS coverage diagnostic reports initial-render usage without changing styl
   expect(report.results).toHaveLength(12);
   for (const sample of report.results) {
     expect(sample.error, sample.route).toBeUndefined();
-    const expectedShared = sample.route==="/interfeis"?"/assets/site-modern-scope.css":"/assets/site.css";
+    const expectedShared = sample.route==="/interfeis"?"/assets/interface-scope-v1.css":sample.route==="/modules"?"/assets/inventory-modules-scope-v1.css":"/assets/site.css";
     const shared = sample.cssCoverage.find(r=>r.path===expectedShared);
-    expect(sample.cssCoverage.filter(r=>["/assets/site.css","/assets/site-modern-scope.css"].includes(r.path)).map(r=>r.path)).toEqual([expectedShared]);
+    expect(sample.cssCoverage.filter(r=>["/assets/site.css","/assets/site-modern-scope.css","/assets/interface-scope-v1.css","/assets/inventory-modules-scope-v1.css"].includes(r.path)).map(r=>r.path)).toEqual([expectedShared]);
     expect(shared, sample.route).toBeDefined();
     expect(shared.usedBytes).toBeGreaterThan(0);
     expect(shared.usedBytes).toBeLessThanOrEqual(shared.totalBytes);
@@ -1650,7 +1650,7 @@ test("legacy CSS candidate rules preserve interface and modules rendered styles"
     const context = await browser.newContext({viewport:{width,height:900},reducedMotion:"reduce"});
     const page = await context.newPage();
     // Serve the unpruned baseline at the interface stylesheet URL only for this diagnostic.
-    await page.route(origin+"/assets/site-modern-scope.css",r=>r.fulfill({status:200,contentType:"text/css; charset=utf-8",body:fs.readFileSync(path.join(siteRoot,"assets/site.css"),"utf8")}));
+    for(const cssPath of ["/assets/interface-scope-v1.css","/assets/inventory-modules-scope-v1.css"]) await page.route(origin+cssPath,r=>r.fulfill({status:200,contentType:"text/css; charset=utf-8",body:fs.readFileSync(path.join(siteRoot,"assets/site.css"),"utf8")}));
     for (const route of ["/interfeis","/modules"]) {
       const scenarios = ["initial","navigation",route==="/interfeis"?"gallery":"disclosure"];
       for (const scenario of scenarios) {
@@ -1679,7 +1679,7 @@ test("legacy CSS candidate rules preserve interface and modules rendered styles"
         }
         await page.evaluate(()=>document.fonts.ready);
         const result = await page.evaluate(() => {
-          const sharedPath=location.pathname==="/interfeis"?"/assets/site-modern-scope.css":"/assets/site.css";
+          const sharedPath=location.pathname==="/interfeis"?"/assets/interface-scope-v1.css":"/assets/inventory-modules-scope-v1.css";
           const sheet = [...document.styleSheets].find(s=>s.href && new URL(s.href).pathname===sharedPath);
           if (!sheet) throw Error("shared stylesheet missing");
           const legacy = /^(?:body)?\.(?:design-v16|veteran-v16|design-v17)(?=[\s.:[>#~+]|$)/;
@@ -1747,9 +1747,11 @@ test("generated scoped CSS exactly matches browser-pruned CSSOM and reports comp
   expect(()=>buildScopedCss(".design-v16{color:red")).toThrow();
   const context=await browser.newContext({viewport:{width:390,height:900}});
   const page=await context.newPage();
+  // Verify the retained legacy-pruned baseline independently of the new route layer.
+  await page.route(origin+"/assets/interface-scope-v1.css",r=>r.fulfill({status:200,contentType:"text/css; charset=utf-8",body:generated.css}));
   await page.goto(origin+"/interfeis",{waitUntil:"load"});
   const parsed=await page.evaluate(original=>{
-    const generatedSheet=[...document.styleSheets].find(s=>s.href && new URL(s.href).pathname==="/assets/site-modern-scope.css");
+    const generatedSheet=[...document.styleSheets].find(s=>s.href && new URL(s.href).pathname==="/assets/interface-scope-v1.css");
     if(!generatedSheet)throw Error("deployed scoped stylesheet missing");
     if([...document.styleSheets].some(s=>s.href&&new URL(s.href).pathname==="/assets/site.css"))throw Error("duplicate full stylesheet");
     const shared=new CSSStyleSheet();
@@ -2017,7 +2019,7 @@ test("interface scoped stylesheet preserves no-JS image access",async ({browser}
     try{
       const page=await context.newPage();
       await page.goto(origin+"/interfeis",{waitUntil:"load"});
-      await expect(page.locator('link[rel="stylesheet"][href="/assets/site-modern-scope.css"]')).toHaveCount(1);
+      await expect(page.locator('link[rel="stylesheet"][href="/assets/interface-scope-v1.css"]')).toHaveCount(1);
       await expect(page.locator('link[rel="stylesheet"][href="/assets/site.css"]')).toHaveCount(0);
       const layout=await page.evaluate(()=>({overflow:document.documentElement.scrollWidth-innerWidth,offenders:[...document.querySelectorAll("body *")].filter(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.right>innerWidth+2;}).slice(0,12).map(el=>({tag:el.tagName,className:el.getAttribute("class"),right:Math.round(el.getBoundingClientRect().right)}))}));
       expect(layout.overflow,`${width}px ${JSON.stringify(layout.offenders)}`).toBeLessThanOrEqual(2);
@@ -2913,3 +2915,58 @@ test("Retail owner links lead to director reporting and transparent automation c
     await expect(section).toContainText("зовнішні послуги можуть мати власну вартість");
   }finally{await context.close()}
 });
+
+
+for(const route of ["/interfeis","/modules","/oblik-tovariv-u-magazyni"]){
+  test("scoped CSS candidate parity "+route,async({browser})=>{
+    test.setTimeout(360000);
+    const {routes,expectedRouteCss}=await import("./generate_route_scoped_css.mjs");
+    const cfg=routes.find(x=>x.route===route);
+    const cssPath=cfg.target.slice(4);
+    const original=fs.readFileSync(path.join(repoRoot,cfg.base),"utf8");
+    const css=fs.readFileSync(path.join(repoRoot,cfg.target),"utf8");
+    expect(css).toBe(expectedRouteCss().get(cfg.target));
+    expect(Buffer.byteLength(original)-Buffer.byteLength(css)).toBeGreaterThanOrEqual(29000);
+    for(const width of [320,390,780,1121,1440]){
+      const context=await browser.newContext({viewport:{width,height:900},reducedMotion:"reduce",serviceWorkers:"block"});
+      await context.route("**/*",r=>{const u=new URL(r.request().url());return u.origin===origin&&!u.pathname.startsWith("/api/")&&!u.pathname.startsWith("/downloads/")?r.continue():r.abort();});
+      const page=await context.newPage();
+      await page.route(origin+cssPath,r=>r.fulfill({status:200,contentType:"text/css; charset=utf-8",body:original}));
+      try{
+        for(const scenario of ["initial","navigation","interactive"]){
+          await page.goto(origin+route,{waitUntil:"load"});
+          if(scenario==="navigation"){
+            const toggle=page.locator("[data-nav-toggle]");
+            if(await toggle.isVisible()){await toggle.click();await expect(toggle).toHaveAttribute("aria-expanded","true");}
+            else {await page.locator("[data-nav-more]").hover();await expect(page.locator(".nav-more-menu")).toBeVisible();}
+          }else if(scenario==="interactive"){
+            if(route==="/interfeis"){await page.locator("a[data-tour-gallery]").first().click();await expect(page.locator("[data-tour-lightbox]")).toBeVisible();}
+            else {
+              await page.evaluate(()=>{for(const d of document.querySelectorAll("main details"))d.open=true;});
+              const next=page.locator(".live-shot-next").first();
+              if(await next.isVisible()&&await next.isEnabled())await next.click();
+            }
+          }
+          await page.evaluate(()=>document.fonts.ready);
+          const result=await page.evaluate(({cssPath,css})=>{
+            const link=[...document.querySelectorAll("link[rel=stylesheet]")].find(l=>new URL(l.href).pathname===cssPath);
+            if(!link)throw Error("baseline link absent");
+            const elements=[document.documentElement,...document.querySelectorAll("body,body *")];
+            const snap=()=>elements.map(el=>{
+              const styles=[null,"::before","::after"].map(p=>{const c=getComputedStyle(el,p);return Array.from(c,k=>c.getPropertyValue(k));});
+              const r=el.getBoundingClientRect();return JSON.stringify({styles,rect:[r.x,r.y,r.width,r.height]});
+            });
+            const before=snap();
+            const style=document.createElement("style");style.textContent=css;link.replaceWith(style);
+            const after=snap(),mismatches=[];
+            for(let i=0;i<elements.length;i++)if(before[i]!==after[i]&&mismatches.length<10)mismatches.push({tag:elements[i].tagName,id:elements[i].id,className:elements[i].getAttribute("class")});
+            return {elements:elements.length,mismatches,overflow:document.documentElement.scrollWidth-innerWidth};
+          },{cssPath,css});
+          console.log("SCOPE_PARITY "+JSON.stringify({route,width,scenario,...result}));
+          expect(result.mismatches).toEqual([]);
+          expect(result.overflow).toBeLessThanOrEqual(2);
+        }
+      }finally{await context.close();}
+    }
+  });
+}
