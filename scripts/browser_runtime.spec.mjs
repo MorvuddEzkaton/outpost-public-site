@@ -1902,15 +1902,16 @@ test("home and priority landing pages use the expected single CSS cache key", as
     try {
       const page = await context.newPage();
       for (const route of ["/","/features","/modules","/download","/interfeis",
-        "/avtomatyzatsiya-magazynu","/avtomatyzatsiya-zakupivel-i-skladu",
+        "/oblik-tovariv-u-magazyni","/avtomatyzatsiya-magazynu","/avtomatyzatsiya-zakupivel-i-skladu",
         "/avtomatyzatsiya-rozdribnoi-torgivli","/bezkoshtovna-programa-dlya-magazynu",
         "/offline-programa-dlya-magazynu","/license","/support"]) {
         const response = await page.goto(origin+route,{waitUntil:"load"});
         expect(response?.ok(),route).toBe(true);
         const urls = await page.evaluate(() => [...document.styleSheets]
-          .filter(s=>s.href && ["/assets/site.css","/assets/site-modern-scope.css"].includes(new URL(s.href).pathname))
+          .filter(s=>s.href && ["/assets/site.css","/assets/site-modern-scope.css","/assets/interface-scope-v1.css","/assets/inventory-modules-scope-v1.css"].includes(new URL(s.href).pathname))
           .map(s=>s.href));
-        const expected=route==="/interfeis"?"/assets/site-modern-scope.css":"/assets/site.css";
+        const expected=route==="/interfeis"?"/assets/interface-scope-v1.css":
+          ["/modules","/oblik-tovariv-u-magazyni"].includes(route)?"/assets/inventory-modules-scope-v1.css":"/assets/site.css";
         expect(urls,route).toEqual([origin+expected]);
       }
     } finally {
