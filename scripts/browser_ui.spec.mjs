@@ -1207,7 +1207,7 @@ test("promotions and loyalty walkthrough shows six real stages with explicit dis
   const figures = slider.locator("figure.tour-shot");
   await expect(figures).toHaveCount(6);
   await expect(slider.locator(".live-shot-dots")).toHaveCount(0);
-  await expect(tour.getByText("Від правила акції до бонусів і статистики")).toBeVisible();
+  await expect(tour.getByRole("heading",{name:"Автоматизація програми лояльності: від акцій до бонусів і статистики",exact:true})).toBeVisible();
   await expect(tour.locator(".tour-eyebrow")).toHaveText("РЕАЛЬНИЙ СЦЕНАРІЙ · АКЦІЇ ТА ЛОЯЛЬНІСТЬ");
   await expect(tour.locator(".tour-note")).toContainText("бонуси в OutPOSt — це знижка");
   await expect(tour.locator(".tour-note")).toContainText("вони не складаються");
