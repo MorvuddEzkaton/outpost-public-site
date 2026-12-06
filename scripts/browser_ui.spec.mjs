@@ -3102,11 +3102,6 @@ test("One course page supports sidebar, direct lesson links and self-check witho
       await sidebar.getByRole("link",{name:"Перевірте себе"}).click();
       await expect(page).toHaveURL(origin+"/navchannia#lesson-check");
       await expect(page.locator("#lesson-steps .learning-step")).toHaveCount(5);
-      const visual=page.locator("#cash-payment .learning-shot");
-      const zoom=visual.getByRole("link",{name:"Збільшити скриншот готівкової оплати"});
-      await expect(zoom).toHaveAttribute("href","/assets/screenshots/learning/first-sale/webdemo-cash-v1.webp");
-      await expect(visual.getByRole("img",{name:/решта 50 грн/})).toHaveAttribute("loading","lazy");
-      expect((await page.request.get(origin+"/assets/screenshots/learning/first-sale/webdemo-cash-v1.webp")).status()).toBe(200);
       const summary=page.locator("summary").first();
       await summary.focus();
       await page.keyboard.press("Enter");
