@@ -3075,7 +3075,7 @@ test("Features learning cards are usable without JavaScript and use real guide l
 });
 
 
-test("Learning hub opens the first sale lesson and a native self-check on mobile and desktop",async({browser})=>{
+test("One course page supports sidebar, direct lesson links and self-check without JavaScript",async({browser})=>{
   for(const width of [320,390,1440]){
     const context=await browser.newContext({viewport:{width,height:900},javaScriptEnabled:false});
     try{
@@ -3086,8 +3086,21 @@ test("Learning hub opens the first sale lesson and a native self-check on mobile
       await expect(page.getByRole("heading",{level:1,name:"Навчання OutPOSt"})).toBeVisible();
       await expect(page.locator("ol.learning-map li")).toHaveCount(16);
       expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
-      await page.getByRole("link",{name:"Почати перший урок"}).click();
-      await expect(page).toHaveURL(origin+"/navchannia-persha-zmina-i-prodazh");
+      const sidebar=page.getByRole("navigation",{name:"Зміст навчання"});
+      const box=await sidebar.boundingBox();
+      const lessonBox=await page.locator("#persha-zmina-i-prodazh").boundingBox();
+      if(width>=900) expect(box.x+box.width).toBeLessThanOrEqual(lessonBox.x+1);
+      else expect(box.y+box.height).toBeLessThanOrEqual(lessonBox.y+1);
+      const first=sidebar.getByRole("link",{name:"Перша зміна і продаж"});
+      await first.focus();
+      await first.press("Enter");
+      const deepLink=origin+"/navchannia#persha-zmina-i-prodazh";
+      await expect(page).toHaveURL(deepLink);
+      const response=await page.reload({waitUntil:"domcontentloaded"});
+      expect(response.status()).toBe(200);
+      await expect(page.locator("article:target h2").first()).toHaveText("Перша зміна і продаж");
+      await sidebar.getByRole("link",{name:"Перевірте себе"}).click();
+      await expect(page).toHaveURL(origin+"/navchannia#lesson-check");
       await expect(page.locator("#lesson-steps .learning-step")).toHaveCount(5);
       const summary=page.locator("summary").first();
       await summary.focus();
