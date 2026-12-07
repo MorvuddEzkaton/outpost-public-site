@@ -904,6 +904,48 @@ test("cashier and debt pages reflect the loyalty contract", async ({page}) => {
   }
 });
 
+test("sales assistant is optional and leaves the demo draft untouched", async ({page}) => {
+  test.setTimeout(60_000);
+  for (const width of [320,390,1440]) {
+    await page.setViewportSize({width,height:900});
+    await page.goto(origin + "/demo", {waitUntil:"load"});
+    await page.locator('.demo-nav[data-view="sale"]').click();
+    const toggle = page.locator("#demo-sale-help-open");
+    const panel = page.locator("#demo-sale-help");
+    await expect(panel).toBeHidden();
+    await page.locator("#focus-product-search").click();
+    await page.locator("[data-f7-product]").first().click();
+    await page.locator("#f7-add-selected").click();
+    const rows = page.locator("#cart-lines [data-cart-row]");
+    await expect(rows).not.toHaveCount(0);
+    const cart = await rows.allTextContents();
+    const total = await page.locator("#cart-total").textContent();
+    await toggle.focus();
+    await page.keyboard.press("Enter");
+    const start = panel.locator("[data-help-start]");
+    await expect(start).toBeFocused();
+    await page.keyboard.press("Enter");
+    const next = panel.locator("[data-help-next]");
+    await expect(next).toBeFocused();
+    await expect(panel.locator("[data-help-step]")).toContainText("1 із 4");
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#product-search")).toHaveClass(/demo-sale-help-target/);
+    await panel.locator("[data-help-show]").click();
+    await expect(page.locator("#product-search")).toBeFocused();
+    await next.click();
+    await next.click();
+    await expect(next).toHaveText("Завершити");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+    await page.keyboard.press("Escape");
+    await expect(panel).toBeHidden();
+    await expect(toggle).toBeFocused();
+    await expect(page.locator(".demo-sale-help-target")).toHaveCount(0);
+    await expect(page.locator("#cart-total")).toHaveText(total);
+    expect(await rows.allTextContents()).toEqual(cart);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+  }
+});
+
 test("online demo is clearly separated from the full desktop product", async ({page}) => {
   for (const width of [1280,390]) {
     await page.setViewportSize({width,height:900});
