@@ -931,6 +931,28 @@ for (const width of [390,1440]) {
   });
 }
 
+for (const width of [390,1440]) {
+  test(`Purchase exercises are linked and readable without JavaScript at ${width}px`, async ({browser}) => {
+    const context = await browser.newContext({ viewport:{width,height:860}, javaScriptEnabled:false });
+    try {
+      const page = await context.newPage();
+      page.setDefaultTimeout(5000);
+      await page.goto(origin + "/features", {waitUntil:"domcontentloaded", timeout:10000});
+      await page.locator("#learn-purchase summary").press("Enter");
+      await page.locator('#learn-purchase a[href="/navchannia#zakupivli-i-postachalnyky"]').press("Enter");
+      await expect(page).toHaveURL(origin + "/navchannia#zakupivli-i-postachalnyky");
+      const module = page.locator("#zakupivli-i-postachalnyky");
+      await expect(module.locator("article")).toHaveCount(3);
+      await expect(module.locator("img")).toHaveCount(0);
+      await module.locator('a[href="#rozrakhunok-z-postachalnykom"]').press("Enter");
+      await expect(page).toHaveURL(origin + "/navchannia#rozrakhunok-z-postachalnykom");
+      await module.locator("#rozrakhunok-z-postachalnykom summary").press("Enter");
+      await expect(module.locator("#rozrakhunok-z-postachalnykom details p")).toContainText("280 грн");
+      await expect(module.locator("#rozrakhunok-z-postachalnykom details p")).toBeVisible();
+    } finally { await context.close(); }
+  });
+}
+
 test("cashier and debt pages reflect the loyalty contract", async ({page}) => {
   for (const width of [1280,390]) {
     await page.setViewportSize({width,height:900});
