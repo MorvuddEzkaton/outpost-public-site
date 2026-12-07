@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="/assets/outpost-demo-v1.css?v=month-20261018"/>
 <link rel="stylesheet" href="/assets/site-language-v1.css"/>
 <script defer src="/assets/site-language-v1.js"></script>
+<link rel="stylesheet" href="/assets/demo-sale-assistant-v1.css"/>
 </head>
 <body class="modern-demo" data-site-language-utility>
 <a class="skip-link" href="#demo-main">До демо</a>
@@ -114,7 +115,32 @@
       <div class="app-page-head sale-title-row">
         <h1 id="sale-title">Продаж</h1>
         <span class="app-version">web demo · preview</span>
+        <button class="win-btn" type="button" id="demo-sale-help-open" aria-controls="demo-sale-help" aria-expanded="false" hidden>Помічник</button>
       </div>
+
+      <section id="demo-sale-help" class="demo-sale-help" aria-labelledby="demo-sale-help-title" hidden>
+        <h2 id="demo-sale-help-title">Помічник: Продаж</h2>
+        <p>Це показ у вебдемо, а не інструкція до інтерфейсу Windows.</p>
+        <button class="win-btn" type="button" data-help-start>Показати покроково</button>
+        <button class="win-btn" type="button" data-help-close>Закрити</button>
+        <details data-help-reference>
+          <summary>Що є на цьому екрані</summary>
+          <dl>
+            <dt>Штрих-код / код та Пошук товару (F7)</dt><dd>Знайдіть позицію за кодом, штрихкодом або назвою.</dd>
+            <dt>Історія продажів та Обрати клієнта</dt><dd>Перегляньте попередні операції або вкажіть клієнта для поточного чека.</dd>
+            <dt>Поточний чек і РАЗОМ</dt><dd>У чеку видно вибрані товари, кількість, ціни та знижки. РАЗОМ показує підсумок.</dd>
+            <dt>−, + і Знижка</dt><dd>Змініть кількість або знижку вибраної позиції.</dd>
+            <dt>Видалити та Очистити чек</dt><dd>Перша дія прибирає вибраний рядок, друга очищає весь чек.</dd>
+            <dt>Готівка, Картка, Комбіновано та Продати в борг</dt><dd>Це навчальні способи завершення продажу. Помічник не натискає їх і не проводить оплату.</dd>
+          </dl>
+        </details>
+        <div data-help-tour hidden>
+          <p data-help-step aria-live="polite" aria-atomic="true"></p>
+          <button class="win-btn" type="button" data-help-back>Назад</button>
+          <button class="win-btn" type="button" data-help-next>Далі</button>
+          <button class="win-btn" type="button" data-help-show>Показати елемент</button>
+        </div>
+      </section>
 
       <div class="client-tabs" id="checkout-tabs" aria-label="Вкладки клієнтів"></div>
 
@@ -943,5 +969,6 @@
 <script src="/assets/outpost-demo-modules-v1.js?v=month-20261018" defer></script>
 <script src="/assets/outpost-demo-returns-v1.js?v=month-20261018" defer></script>
 <script src="/assets/outpost-demo-products-v1.js?v=month-20261018" defer></script>
+<script src="/assets/demo-sale-assistant-v1.js" defer></script>
 </body>
 </html>
