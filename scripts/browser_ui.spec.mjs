@@ -997,6 +997,28 @@ for (const width of [390,1440]) {
   });
 }
 
+for (const width of [390,1440]) {
+  test(`Batch and FEFO exercises are linked and readable without JavaScript at ${width}px`, async ({browser}) => {
+    const context = await browser.newContext({ viewport:{width,height:860}, javaScriptEnabled:false });
+    try {
+      const page = await context.newPage();
+      page.setDefaultTimeout(5000);
+      await page.goto(origin + "/features", {waitUntil:"domcontentloaded", timeout:10000});
+      await page.locator("#learn-batch summary").press("Enter");
+      await page.locator('#learn-batch a[href="/navchannia#partii-stroky-fefo"]').press("Enter");
+      await expect(page).toHaveURL(origin + "/navchannia#partii-stroky-fefo");
+      const module = page.locator("#partii-stroky-fefo");
+      await expect(module.locator("article")).toHaveCount(3);
+      await expect(module.locator("img")).toHaveCount(0);
+      await module.locator('a[href="#povernennia-u-partiiu"]').press("Enter");
+      await expect(page).toHaveURL(origin + "/navchannia#povernennia-u-partiiu");
+      await module.locator("#povernennia-u-partiiu summary").press("Enter");
+      await expect(module.locator("#povernennia-u-partiiu details p")).toContainText("До партії Б");
+      await expect(module.locator("#povernennia-u-partiiu details p")).toBeVisible();
+    } finally { await context.close(); }
+  });
+}
+
 test("cashier and debt pages reflect the loyalty contract", async ({page}) => {
   for (const width of [1280,390]) {
     await page.setViewportSize({width,height:900});
