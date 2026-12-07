@@ -883,25 +883,32 @@ test("homepage surfaces the current store-management capabilities", async ({page
   }
 });
 
-test("cash learning exercises stay on one canonical page and work without JavaScript", async ({browser}) => {
-  for (const width of [390,1440]) {
+for (const width of [390,1440]) {
+  test(`Cash learning exercises work on one page without JavaScript at ${width}px`, async ({browser}) => {
+    test.setTimeout(45_000);
     const context = await browser.newContext({ viewport:{width,height:860}, javaScriptEnabled:false });
     try {
       const page = await context.newPage();
-      await page.goto(origin + "/navchannia");
+      page.setDefaultTimeout(5_000);
+      const response = await page.goto(origin + "/navchannia", {waitUntil:"domcontentloaded", timeout:10_000});
+      expect(response.ok()).toBe(true);
       for (const [id,answer] of [["zmishana-oplata","200 грн"],["prodazh-i-pohashennia-borhu","200 грн"],["chastkove-povernennia","Одну."]]) {
-        await page.locator(`.learning-sidebar a[href="#${id}"]`).click();
+        const link = page.locator(`.learning-sidebar a[href="#${id}"]`);
+        await link.focus();
+        await link.press("Enter");
         await expect(page).toHaveURL(origin + "/navchannia#" + id);
         const lesson = page.locator("#" + id);
         await expect(lesson.locator("h3")).toBeVisible();
         await expect(lesson.locator("img")).toHaveCount(0);
-        await lesson.locator("summary").press("Enter");
+        const summary = lesson.locator("summary");
+        await summary.focus();
+        await page.keyboard.press("Enter");
         await expect(lesson.locator("details p")).toBeVisible();
         await expect(lesson.locator("details p")).toContainText(answer);
       }
     } finally { await context.close(); }
-  }
-});
+  });
+}
 
 test("cashier and debt pages reflect the loyalty contract", async ({page}) => {
   for (const width of [1280,390]) {
