@@ -1,0 +1,10 @@
+.demo-sale-help { margin: 0 0 .75rem; padding: .8rem; border: 2px solid currentColor; border-radius: .5rem; overflow-wrap: anywhere; }
+.demo-sale-help h2 { margin: 0 0 .4rem; font-size: 1.15rem; }
+.demo-sale-help p { margin: .4rem 0; }
+.demo-sale-help button { max-width: 100%; margin: .2rem; white-space: normal; }
+.demo-sale-help details { margin-top: .5rem; }
+.demo-sale-help dt { margin-top: .4rem; font-weight: bold; }
+.demo-sale-help dd { margin-inline-start: .5rem; }
+.demo-sale-help-target { outline: 3px dashed currentColor; outline-offset: 2px; scroll-margin: 1rem; }
+#demo-sale-help[hidden], #demo-sale-help-open[hidden], #demo-sale-help [hidden] { display: none !important; }
+.sale-title-row { flex-wrap: wrap; }
