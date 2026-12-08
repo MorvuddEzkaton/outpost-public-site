@@ -1189,6 +1189,9 @@ test("sales assistant is optional and leaves the demo draft untouched", async ({
     await page.keyboard.press("Enter");
     const start = panel.locator("[data-help-start]");
     await expect(start).toBeFocused();
+    const courseLink = panel.getByRole("link", {name:"Урок для Windows: перша зміна і продаж"});
+    await expect(courseLink).toBeVisible();
+    await expect(courseLink).toHaveAttribute("href", "/navchannia#persha-zmina-i-prodazh");
     await page.keyboard.press("Enter");
     const next = panel.locator("[data-help-next]");
     await expect(next).toBeFocused();
