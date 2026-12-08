@@ -1063,6 +1063,27 @@ for (const width of [390,1440]) {
   });
 }
 
+for (const width of [390,1440]) {
+  test(`Staff exercises are linked and readable without JavaScript at ${width}px`, async ({browser}) => {
+    const context = await browser.newContext({ viewport:{width,height:860}, javaScriptEnabled:false });
+    try {
+      const page = await context.newPage();
+      page.setDefaultTimeout(5000);
+      await page.goto(origin + "/features#management", {waitUntil:"domcontentloaded", timeout:10000});
+      await page.locator('#management a[href="/navchannia#roli-chas-zarplatnia"]').press("Enter");
+      await expect(page).toHaveURL(origin + "/navchannia#roli-chas-zarplatnia");
+      const module = page.locator("#roli-chas-zarplatnia");
+      await expect(module.locator("article")).toHaveCount(3);
+      await expect(module.locator("img")).toHaveCount(0);
+      await module.locator('a[href="#zmina-i-robochyi-chas"]').press("Enter");
+      await expect(page).toHaveURL(origin + "/navchannia#zmina-i-robochyi-chas");
+      await module.locator("#zmina-i-robochyi-chas summary").press("Enter");
+      await expect(module.locator("#zmina-i-robochyi-chas details p")).toContainText("6 годин");
+      await expect(module.locator("#zmina-i-robochyi-chas details p")).toBeVisible();
+    } finally { await context.close(); }
+  });
+}
+
 test("cashier and debt pages reflect the loyalty contract", async ({page}) => {
   for (const width of [1280,390]) {
     await page.setViewportSize({width,height:900});
