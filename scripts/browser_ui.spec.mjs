@@ -1105,6 +1105,27 @@ for (const width of [390,1440]) {
     } finally { await context.close(); }
   });
 }
+for (const width of [390,1440]) {
+  test(`backup and recovery exercises work without JavaScript at ${width}px`, async ({browser}) => {
+    const context = await browser.newContext({javaScriptEnabled:false,viewport:{width,height:900}});
+    try {
+      const page = await context.newPage();
+      page.setDefaultTimeout(5000);
+      await page.goto(origin + "/features#learn-backup", {waitUntil:"domcontentloaded", timeout:10000});
+      await page.locator("#learn-backup summary").press("Enter");
+      await page.locator('#learn-backup a[href="/navchannia#kopii-vidnovlennia-onovlennia"]').press("Enter");
+      await expect(page).toHaveURL(origin + "/navchannia#kopii-vidnovlennia-onovlennia");
+      const module = page.locator("#kopii-vidnovlennia-onovlennia");
+      await expect(module.locator("article")).toHaveCount(3);
+      await expect(module.locator("img")).toHaveCount(0);
+      await module.locator('a[href="#kopii-onovlennia"]').press("Enter");
+      await expect(page).toHaveURL(origin + "/navchannia#kopii-onovlennia");
+      await module.locator("#kopii-onovlennia summary").press("Enter");
+      await expect(module.locator("#kopii-onovlennia details p")).toContainText("Не запускати інсталятор");
+      await expect(module.locator("#kopii-onovlennia details p")).toBeVisible();
+    } finally { await context.close(); }
+  });
+}
 
 test("cashier and debt pages reflect the loyalty contract", async ({page}) => {
   for (const width of [1280,390]) {
