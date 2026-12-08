@@ -1041,6 +1041,28 @@ for (const width of [390,1440]) {
   });
 }
 
+for (const width of [390,1440]) {
+  test(`Finance exercises are linked and readable without JavaScript at ${width}px`, async ({browser}) => {
+    const context = await browser.newContext({ viewport:{width,height:860}, javaScriptEnabled:false });
+    try {
+      const page = await context.newPage();
+      page.setDefaultTimeout(5000);
+      await page.goto(origin + "/features", {waitUntil:"domcontentloaded", timeout:10000});
+      await page.locator("#learn-finance summary").press("Enter");
+      await page.locator('#learn-finance a[href="/navchannia#finansy-zvity-analityka"]').press("Enter");
+      await expect(page).toHaveURL(origin + "/navchannia#finansy-zvity-analityka");
+      const module = page.locator("#finansy-zvity-analityka");
+      await expect(module.locator("article")).toHaveCount(3);
+      await expect(module.locator("img")).toHaveCount(0);
+      await module.locator('a[href="#pidsumok-kasovoi-zminy"]').press("Enter");
+      await expect(page).toHaveURL(origin + "/navchannia#pidsumok-kasovoi-zminy");
+      await module.locator("#pidsumok-kasovoi-zminy summary").press("Enter");
+      await expect(module.locator("#pidsumok-kasovoi-zminy details p")).toContainText("10 грн");
+      await expect(module.locator("#pidsumok-kasovoi-zminy details p")).toBeVisible();
+    } finally { await context.close(); }
+  });
+}
+
 test("cashier and debt pages reflect the loyalty contract", async ({page}) => {
   for (const width of [1280,390]) {
     await page.setViewportSize({width,height:900});
