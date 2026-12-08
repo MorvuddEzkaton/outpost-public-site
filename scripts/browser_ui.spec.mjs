@@ -1019,6 +1019,28 @@ for (const width of [390,1440]) {
   });
 }
 
+for (const width of [390,1440]) {
+  test(`Loyalty and labels exercises are linked and readable without JavaScript at ${width}px`, async ({browser}) => {
+    const context = await browser.newContext({ viewport:{width,height:860}, javaScriptEnabled:false });
+    try {
+      const page = await context.newPage();
+      page.setDefaultTimeout(5000);
+      await page.goto(origin + "/features", {waitUntil:"domcontentloaded", timeout:10000});
+      await page.locator("#learn-loyalty summary").press("Enter");
+      await page.locator('#learn-loyalty a[href="/navchannia#aktsii-bonusy-etyketky"]').press("Enter");
+      await expect(page).toHaveURL(origin + "/navchannia#aktsii-bonusy-etyketky");
+      const module = page.locator("#aktsii-bonusy-etyketky");
+      await expect(module.locator("article")).toHaveCount(3);
+      await expect(module.locator("img")).toHaveCount(0);
+      await module.locator('a[href="#bonusna-znyzhka"]').press("Enter");
+      await expect(page).toHaveURL(origin + "/navchannia#bonusna-znyzhka");
+      await module.locator("#bonusna-znyzhka summary").press("Enter");
+      await expect(module.locator("#bonusna-znyzhka details p")).toContainText("180 грн");
+      await expect(module.locator("#bonusna-znyzhka details p")).toBeVisible();
+    } finally { await context.close(); }
+  });
+}
+
 test("cashier and debt pages reflect the loyalty contract", async ({page}) => {
   for (const width of [1280,390]) {
     await page.setViewportSize({width,height:900});
