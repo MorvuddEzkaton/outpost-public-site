@@ -1084,6 +1084,28 @@ for (const width of [390,1440]) {
   });
 }
 
+for (const width of [390,1440]) {
+  test(`reserve cash exercises work without JavaScript at ${width}px`, async ({browser}) => {
+    const context = await browser.newContext({javaScriptEnabled:false,viewport:{width,height:900}});
+    try {
+      const page = await context.newPage();
+      page.setDefaultTimeout(5000);
+      await page.goto(origin + "/features#learn-reserve", {waitUntil:"domcontentloaded", timeout:10000});
+      await page.locator("#learn-reserve summary").press("Enter");
+      await page.locator('#learn-reserve a[href="/navchannia#rezervna-kasa-pid-chas-zboiu"]').press("Enter");
+      await expect(page).toHaveURL(origin + "/navchannia#rezervna-kasa-pid-chas-zboiu");
+      const module = page.locator("#rezervna-kasa-pid-chas-zboiu");
+      await expect(module.locator("article")).toHaveCount(3);
+      await expect(module.locator("img")).toHaveCount(0);
+      await module.locator('a[href="#rezerv-zvirka"]').press("Enter");
+      await expect(page).toHaveURL(origin + "/navchannia#rezerv-zvirka");
+      await module.locator("#rezerv-zvirka summary").press("Enter");
+      await expect(module.locator("#rezerv-zvirka details p")).toContainText("не проводити продаж удруге");
+      await expect(module.locator("#rezerv-zvirka details p")).toBeVisible();
+    } finally { await context.close(); }
+  });
+}
+
 test("cashier and debt pages reflect the loyalty contract", async ({page}) => {
   for (const width of [1280,390]) {
     await page.setViewportSize({width,height:900});
