@@ -307,11 +307,11 @@
     {
       "uk": [
         "Що робити, якщо вимкнули світло й основний касовий ПК недоступний?",
-        "Підготуйте OutPOSt 0.26.3 та телефон завчасно: увійдіть у потрібний акаунт, увімкніть автосинхронізацію, прив’яжіть телефон одноразовим кодом на 10 хвилин і підключіть продавців за чинним PIN. Після збою перевірте записи на ПК: проведіть нові, зіставте вже внесені або зарахуйте вилучення до накладної постачальника. Якщо передача не спрацювала, експортуйте JSON і імпортуйте його на ПК."
+        "Підготуйте OutPOSt та телефон завчасно: увійдіть у потрібний акаунт, увімкніть автосинхронізацію, прив’яжіть телефон одноразовим кодом на 10 хвилин і підключіть продавців за чинним PIN. Після збою перевірте записи на ПК: проведіть нові, зіставте вже внесені або зарахуйте вилучення до накладної постачальника. Якщо передача не спрацювала, експортуйте JSON і імпортуйте його на ПК."
       ],
       "en": [
         "What if a power cut makes the main checkout PC unavailable?",
-        "Prepare OutPOSt 0.26.3 and your phone in advance: sign in to the correct account, enable automatic catalog updates, pair the phone with a single-use 10-minute code and connect cashiers using their existing PIN. After the outage, review records on the PC: post new records, match existing documents or apply withdrawals to supplier invoices. Use JSON export/import if transfer fails."
+        "Prepare OutPOSt and your phone in advance: sign in to the correct account, enable automatic catalog updates, pair the phone with a single-use 10-minute code and connect cashiers using their existing PIN. After the outage, review records on the PC: post new records, match existing documents or apply withdrawals to supplier invoices. Use JSON export/import if transfer fails."
       ]
     },
     {
