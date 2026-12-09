@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "kind": "owner-reviewed-windows-release",
+  "product": "outpost",
+  "version": "0.26.4",
+  "installer": "OutPOSt-Setup-v0.26.4.exe",
+  "size_bytes": 18492794,
+  "sha256": "8821E0FA84AA60459FB001CF2669BA624AFC587B127848F0F755D704399BBEFF",
+  "payload_manifest_sha256": "778ABB3564160C55919BEAC963AA483B982E3C9BA0929E1FDEC2F77B87FA3BE8",
+  "release_report_sha256": "AB6DAC370F7056DB9DDF6FC1AE11FECE2FC7958851C2E6E94748841CC9AF9558",
+  "windows_report_sha256": "051E4714009A3FD81D9D44B427434C8B66B6B70403AD7AC16777007AEB44B9A1",
+  "windows_acceptance": "PASS",
+  "runtime": "net48",
+  "architecture": "x86",
+  "app_authenticode": "NotSigned",
+  "setup_authenticode": "NotSigned",
+  "published_date": "2026-12-09",
+  "approved_for_publication": true
+}
