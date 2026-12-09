@@ -360,6 +360,15 @@
       "sha256": "BDD36AD4ADB1984CBE530394CB61A1A56BD32D076E6BC2B3082566DE84F647E9",
       "checksum": "OutPOSt-Setup-v0.26.3.sha256.txt",
       "checksum_sha256": "A9F86741911FBEE9A70493CA29E0A0F84C3E3589F8477EA5891A729906147264"
+    },
+    {
+      "product": "outpost",
+      "version": "0.26.4",
+      "installer": "OutPOSt-Setup-v0.26.4.exe",
+      "size_bytes": 18492794,
+      "sha256": "8821E0FA84AA60459FB001CF2669BA624AFC587B127848F0F755D704399BBEFF",
+      "checksum": "OutPOSt-Setup-v0.26.4.sha256.txt",
+      "checksum_sha256": "289CEC25A9C962F8190FB07B03E9AF11055BDFAC2E36E3D18CECB1D5466019BA"
     }
   ]
 }
