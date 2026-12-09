@@ -1052,13 +1052,23 @@ for (const width of [390,1440]) {
       await page.locator('#learn-finance a[href="/navchannia#finansy-zvity-analityka"]').press("Enter");
       await expect(page).toHaveURL(origin + "/navchannia#finansy-zvity-analityka");
       const module = page.locator("#finansy-zvity-analityka");
-      await expect(module.locator("article")).toHaveCount(3);
+      await expect(module.locator("article")).toHaveCount(4);
       await expect(module.locator("img")).toHaveCount(0);
       await module.locator('a[href="#pidsumok-kasovoi-zminy"]').press("Enter");
       await expect(page).toHaveURL(origin + "/navchannia#pidsumok-kasovoi-zminy");
       await module.locator("#pidsumok-kasovoi-zminy summary").press("Enter");
       await expect(module.locator("#pidsumok-kasovoi-zminy details p")).toContainText("10 грн");
       await expect(module.locator("#pidsumok-kasovoi-zminy details p")).toBeVisible();
+      await module.locator('a[href="#hodyny-roboty-i-vyruchka"]').press("Enter");
+      await expect(page).toHaveURL(origin + "/navchannia#hodyny-roboty-i-vyruchka");
+      const exercise = module.locator("#hodyny-roboty-i-vyruchka");
+      await exercise.locator("summary").press("Enter");
+      await expect(exercise.locator("details p")).toContainText("15 хвилин");
+      await expect(exercise.locator("details p")).toBeVisible();
+      await page.goto(origin + "/kabinet-dyrektora", {waitUntil:"domcontentloaded", timeout:10000});
+      await page.locator('a[href="/navchannia#hodyny-roboty-i-vyruchka"]').press("Enter");
+      await expect(page).toHaveURL(origin + "/navchannia#hodyny-roboty-i-vyruchka");
+      await expect(page.locator("#hodyny-roboty-i-vyruchka-title")).toBeVisible();
     } finally { await context.close(); }
   });
 }
