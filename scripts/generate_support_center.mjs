@@ -124,12 +124,14 @@ function detailsHtml(items) {
 }
 
 function groupHtml(id, title, items) {
-  const reserveGuide = id === "reserve-faq"
+  const extraLinks = id === "reserve-faq"
     ? '<p><a href="/rezervna-kasa">Детальний порядок роботи з резервною касою →</a></p>'
     : id === "lite-faq"
     ? '<p><a href="/bezkoshtovna-programa-dlya-magazynu">Можливості Lite</a> · <a href="/download#lite-download">Завантажити Lite</a></p>'
+    : id === "updates-faq"
+    ? '<p><a href="/navchannia#kopii-perevirka">Навчальна вправа: перевірка резервної копії →</a></p>'
     : "";
-  return `<section class="support-group" id="${id}"><h2>${escapeHtml(title)}</h2><div class="faq-compact">${detailsHtml(items)}</div>${reserveGuide}</section>`;
+  return `<section class="support-group" id="${id}"><h2>${escapeHtml(title)}</h2><div class="faq-compact">${detailsHtml(items)}</div>${extraLinks}</section>`;
 }
 
 function supportGroupsHtml() {
