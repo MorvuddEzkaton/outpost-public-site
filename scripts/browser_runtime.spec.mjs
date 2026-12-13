@@ -1700,10 +1700,11 @@ test("homepage exposes the online demo while demo stays noindex", async ({ brows
   expect(await demoLinks.count()).toBeGreaterThanOrEqual(3);
   const heroButtons = page.locator(".hero-buttons a");
   await expect(heroButtons).toHaveCount(2);
-  await expect(heroButtons.nth(0)).toContainText("Завантажити демоверсію");
+  await expect(heroButtons.nth(0)).toContainText("Завантажити OutPOSt для Windows");
+  await expect(heroButtons.nth(0)).toHaveAttribute("href", "/setup/OutPOSt-Setup.exe");
   await expect(heroButtons.nth(0)).toHaveAttribute("download", "");
   await expect(heroButtons.nth(1)).toHaveAttribute("href", "/demo");
-  await expect(heroButtons.nth(1)).toContainText("Онлайн демо-версія");
+  await expect(heroButtons.nth(1)).toContainText("Спробувати онлайн без встановлення");
 
   await heroButtons.nth(1).click();
   await expect(page).toHaveURL(origin + "/demo");
