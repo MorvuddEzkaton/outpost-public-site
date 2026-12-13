@@ -1263,11 +1263,22 @@ test("mobile acquisition journey connects homepage, browser demo, Windows editio
     await expect(editions).toHaveCount(3);
     const lite = page.locator('[data-download-product="lite"]');
     await expect(lite.locator('a[download]')).toHaveAttribute("href", "/downloads/OutPOSt-Lite-Setup-v1.1.1.exe");
-    await lite.locator('a[href="/bezkoshtovna-programa-dlya-magazynu"]').click();
-    await expect(page).toHaveURL(origin + "/bezkoshtovna-programa-dlya-magazynu");
+    const compare = "/bezkoshtovna-programa-dlya-magazynu#lite-compare-title";
+    await lite.locator(`a[href="${compare}"]`).click();
+    await expect(page).toHaveURL(origin + compare);
     await expect(page.locator("#lite-start")).toBeVisible();
+    await expect(page.locator("#lite-compare-title")).toBeInViewport();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
   }
+});
+
+test("English downloads open the Lite comparison directly on mobile", async ({page}) => {
+  await page.setViewportSize({width:390,height:844});
+  await page.goto(origin + "/en/download", {waitUntil:"domcontentloaded"});
+  const compare = "/en/lite#lite-compare-title";
+  await page.locator(`#lite-download a[href="${compare}"]`).click();
+  await expect(page).toHaveURL(origin + compare);
+  await expect(page.locator("#lite-compare-title")).toBeInViewport();
 });
 
 test("modern demo keeps every section usable across desktop, tablet and narrow phones", async ({page}) => {
