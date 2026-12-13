@@ -22,3 +22,15 @@
 
 /* Preserve the Lite deep-link offset without importing the full product-page stylesheet. */
 .lite-anchor{scroll-margin-top:100px}
+
+/* Download pages only: prioritise the editions; file warnings stay with SHA-256. */
+body .download-hero .service-hero-grid{grid-template-columns:minmax(0,1fr);gap:0}
+.download-hero .service-hero-copy{min-width:0}
+.download-hero .service-hero-copy h1{max-width:22ch;text-wrap:balance}
+.download-hero .download-hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;margin-top:18px}
+.download-hero .download-hero-actions a,.download-file-note a{color:#d0e8ff;text-decoration:underline;text-underline-offset:4px}
+.download-hero .download-hero-actions a{display:inline-flex;align-items:center;min-height:44px;padding:6px 0}
+.download-hero .download-hero-actions a:hover,.download-file-note a:hover{color:#fff}
+.download-hero a:focus-visible,.download-file-note a:focus-visible{outline:2px solid #9fd0ff;outline-offset:3px}
+.download-file-note{padding:10px 14px;border-inline-start:3px solid #6ca4d8;margin:0 0 18px;line-height:1.6}
+.dense-section.dark .download-file-note{background:#102133;color:#dce9f7}
