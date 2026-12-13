@@ -3452,7 +3452,7 @@ for(const width of [320,390,1440]){
 
 test("download task picker switches editions without changing official targets", async ({page}) => {
   for (const [url, lite, accounting] of [
-    ["/download", "/downloads/OutPOSt-Lite-Setup-v1.1.1.exe", "/downloads/OutPOSt-Accounting-Setup-v1.0.2.exe"],
+    ["/download", "#lite-download", "#accounting-download"],
     ["/en/download", "/download#lite-download", "/buhgalteriya#accounting-download"]
   ]) {
     for (const width of [320, 1280]) {
@@ -3472,6 +3472,11 @@ test("download task picker switches editions without changing official targets",
       await expect(picker.locator("#task-panel-accounting .task-cta")).toHaveAttribute("href",accounting);
       await expect(picker.locator("#task-panel-accounting")).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+      if (url === "/download") {
+        await picker.locator("#task-panel-accounting .task-cta").click();
+        await expect(page).toHaveURL(origin + "/download#accounting-download");
+        await expect(page.locator("#accounting-download a[download]")).toBeVisible();
+      }
     }
   }
 });
