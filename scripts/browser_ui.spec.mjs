@@ -3448,3 +3448,35 @@ for(const width of [320,390,1440]){
     } finally {await context.close();}
   });
 }
+
+
+test("download task picker switches editions without changing official targets", async ({page}) => {
+  for (const [url, lite, accounting] of [
+    ["/download", "#lite-download", "#accounting-download"],
+    ["/en/download", "/download#lite-download", "/buhgalteriya#accounting-download"]
+  ]) {
+    for (const width of [320, 1280]) {
+      await page.setViewportSize({width,height:900});
+      await page.goto(origin + url, {waitUntil:"domcontentloaded"});
+      const picker=page.locator(".download-task-picker");
+      await expect(picker.locator("#task-panel-retail .task-cta")).toHaveAttribute("href","/setup/OutPOSt-Setup.exe");
+      await expect(picker.locator("#task-panel-retail")).toBeVisible();
+      await expect(picker.locator("#task-panel-lite")).toBeHidden();
+      await picker.locator('label[for="task-lite"]').click();
+      await expect(picker.locator("#task-lite")).toBeChecked();
+      await expect(picker.locator("#task-panel-lite")).toBeVisible();
+      await expect(picker.locator("#task-panel-lite .task-cta")).toHaveAttribute("href",lite);
+      await expect(picker.locator("#task-panel-retail")).toBeHidden();
+      await picker.locator("#task-lite").press("ArrowRight");
+      await expect(picker.locator("#task-accounting")).toBeChecked();
+      await expect(picker.locator("#task-panel-accounting .task-cta")).toHaveAttribute("href",accounting);
+      await expect(picker.locator("#task-panel-accounting")).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+      if (url === "/download") {
+        await picker.locator("#task-panel-accounting .task-cta").click();
+        await expect(page).toHaveURL(origin + "/download#accounting-download");
+        await expect(page.locator("#accounting-download a[download]")).toBeVisible();
+      }
+    }
+  }
+});

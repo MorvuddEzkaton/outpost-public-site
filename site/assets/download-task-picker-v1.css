@@ -1,0 +1,43 @@
+/* Task-based chooser: download pages only. */
+body .download-hero.download-task-hero{background:radial-gradient(ellipse at 12% 16%,#f9fcff 5%,transparent 61%),#eaf3fc;color:#132842;padding:clamp(1.65rem,4vw,3.75rem) 0 clamp(1.3rem,3vw,2.3rem)}
+body .download-hero.download-task-hero .service-hero-grid{grid-template-columns:minmax(0,1fr);gap:0;display:block}
+body .download-task-hero .service-hero-copy{max-width:none}
+body .download-task-hero .crumbs,body .download-task-hero .crumbs a{color:#3e5d7e}
+body .download-task-hero .service-kicker{display:none}
+body .download-task-hero .service-hero-copy h1{color:#244b77;font-size:.92rem;line-height:1.4;max-width:none;letter-spacing:.035em;margin:.8rem 0 1rem;text-wrap:pretty}
+.download-task-hero .download-task-picker{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.58rem clamp(1.5rem,5vw,4.25rem);border:0;margin:0;padding:0;min-inline-size:0}
+.download-task-picker>legend,.download-task-picker>input{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0;padding:0}
+body .download-task-hero .download-task-intro{grid-column:1;grid-row:1;align-self:end;margin:0 0 .55rem}
+body .download-task-hero .download-task-intro h2{color:#132842;font-size:clamp(2.1rem,4.6vw,4.15rem);margin:.15rem 0 .55rem;line-height:1.02;letter-spacing:-.055em;max-width:13ch;text-wrap:balance}
+body .download-task-hero .download-task-intro p{color:#3f5b79;margin:0;font-size:1rem;line-height:1.55}
+.download-task-picker>label{grid-column:1;display:flex;align-items:center;gap:.7rem;min-height:48px;border:1px solid #a9c0dc;background:#f8fbff;color:#163d69;padding:.60rem .85rem;border-radius:.65rem;font-weight:700;cursor:pointer;line-height:1.26}
+.download-task-picker>label[for="task-retail"]{grid-row:2}.download-task-picker>label[for="task-lite"]{grid-row:3}.download-task-picker>label[for="task-accounting"]{grid-row:4}
+.download-task-picker>label .task-num{color:#2d629b;font-size:.72rem;letter-spacing:.08em}.download-task-picker>label::after{content:"";border:1px solid #476e9b;width:.7rem;height:.7rem;border-radius:50%;margin-left:auto;flex:none}
+.download-task-picker>input:checked+label{background:#d9eaff;border-color:#396fb0;color:#103866}.download-task-picker>input:checked+label::after{background:#275c9c;box-shadow:inset 0 0 0 2px #d9eaff}
+.download-task-picker>input:focus-visible+label{outline:3px solid #124f90;outline-offset:3px}
+.download-task-picker .download-task-results{grid-column:2;grid-row:1/5;min-width:0;align-self:stretch;display:grid}
+.download-task-picker .download-task-result{display:none;align-content:center;min-width:0;padding:clamp(1.25rem,3.2vw,2.6rem);border:1px solid #416289;border-radius:clamp(.9rem,2vw,1.5rem);background:linear-gradient(145deg,#18385e,#0c213e);color:#f4f8ff;box-shadow:0 18px 38px #173d6530}
+#task-retail:checked~.download-task-results [data-task-panel="retail"],#task-lite:checked~.download-task-results [data-task-panel="lite"],#task-accounting:checked~.download-task-results [data-task-panel="accounting"]{display:grid}
+.download-task-result .task-panel-top{display:flex;align-items:center;gap:.75rem;margin-bottom:.8rem}.download-task-result .task-panel-top img{width:42px;height:42px;object-fit:contain}
+.download-task-result .task-panel-top span{color:#d5eaff;border:1px solid #7199c1;border-radius:999px;padding:.34rem .65rem;font-size:.69rem;font-weight:800;letter-spacing:.08em}
+body .download-task-hero .download-task-result h3{color:#f4f8ff;margin:0 0 .43rem;font-size:clamp(1.65rem,3vw,2.55rem);letter-spacing:-.035em;line-height:1.1}
+body .download-task-hero .download-task-result p{color:#d5e4f6;margin:0;max-width:none;font-size:.98rem;line-height:1.5}
+.download-task-result ul{margin:.8rem 0 1.15rem;padding:0;list-style:none;display:grid;gap:.35rem;color:#e3efff;font-size:.89rem}.download-task-result li::before{content:"✓";color:#80c8ff;margin-right:.55rem}
+body .download-task-hero .download-task-result .task-cta{justify-self:start;max-width:100%;white-space:normal;background:#6cb9ff;color:#092644;border-color:#6cb9ff;font-weight:800;margin:0;text-align:center}
+body .download-task-hero .download-task-result .task-cta:hover{background:#9bd0ff;border-color:#9bd0ff;color:#092644}
+body .download-task-hero .download-task-result a:focus-visible{outline-color:#b9e3ff}
+body .download-task-hero .download-task-result .task-spec{font-size:.76rem;margin-top:.62rem;color:#b9d3ef}
+body .download-task-hero .download-task-extras{margin:1.3rem 0 0;padding-top:1rem;border-top:1px solid #b6cbe4}
+body .download-task-hero .download-task-extras p{color:#3b5776;font-size:.87rem;margin:.65rem 0 0;max-width:100%}
+body .download-task-hero .service-meta span{background:#f5faff;color:#284a72;border-color:#a7bed9}
+body .download-task-hero .download-hero-actions a,body .download-task-hero .download-hero-preview a{color:#154b85}
+body .download-task-hero .download-hero-actions a:hover,body .download-task-hero .download-hero-preview a:hover{color:#083262}
+body .download-task-hero a:focus-visible{outline:3px solid #145491;outline-offset:3px}
+body .download-task-hero .hero-buttons{margin:.4rem 0 0}
+body .download-task-hero .hero-buttons .btn{background:#f8fcff;color:#174977;border:1px solid #7295bf;margin-bottom:.2rem}
+body .download-task-hero .hero-buttons .btn:hover{background:#dcecff}
+@media(max-width:780px){
+ .download-task-hero .download-task-picker{grid-template-columns:minmax(0,1fr)}
+ body .download-task-hero .download-task-intro h2{max-width:18ch}
+ .download-task-picker .download-task-results{grid-column:1;grid-row:5;margin-top:.45rem}
+}
