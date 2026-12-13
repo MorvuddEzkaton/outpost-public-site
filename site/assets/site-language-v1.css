@@ -23,3 +23,26 @@
 .modern-demo .demo-webbar .site-language-switch a[aria-current="true"]{background:#294e6c}
 .modern-demo .demo-webbar .site-language-switch a:hover{background:#315a7a}
 .site-language-error-actions{margin-top:20px;display:flex;justify-content:center}
+
+/* Shared footer: recognisable groups, clear link states and no narrow columns. */
+body.design-v20 footer.footer{background:#0a1522;color:#f1f6fc;border-top:1px solid #32485e;padding:clamp(28px,4vw,55px) 0 20px}
+body.design-v20 .footer .footer-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:stretch}
+body.design-v20 .footer .footer-grid>div{min-width:0}
+body.design-v20 .footer .footer-brand{grid-column:1/-1;padding:0 0 14px;border-bottom:1px solid #32485e}
+body.design-v20 .footer .footer-brand p{margin:8px 0 0;color:#c4d3e3!important;font-size:13px;line-height:1.5;letter-spacing:.06em}
+body.design-v20 .footer .footer-grid>div:not(.footer-brand):not(.footer-download){padding:16px clamp(12px,1.6vw,23px);border:1px solid #32485e;border-radius:12px;background:#102133;gap:2px}
+body.design-v20 .footer .footer-grid strong,body.design-v20 .footer .footer-solutions>strong{color:#f4f8fc;font-size:16px;line-height:1.4;margin:0 0 8px}
+body.design-v20 .footer .footer-grid>div:not(.footer-brand) a:not(.btn),body.design-v20 .footer .footer-solutions-links a{display:flex;align-items:center;min-height:32px;padding:4px 0;color:#d2e8ff!important;font-size:14px;line-height:1.45;overflow-wrap:anywhere;text-decoration:underline;text-decoration-color:#8cacc9;text-underline-offset:3px}
+body.design-v20 .footer .footer-grid>div:not(.footer-brand) a:not(.btn):hover,body.design-v20 .footer .footer-solutions-links a:hover{color:#fff!important;text-decoration-color:currentColor}
+body.design-v20 .footer a:focus-visible{outline:2px solid #9fd0ff;outline-offset:3px;border-radius:3px}
+body.design-v20 .footer .footer-download{grid-column:1/-1;display:flex;flex-direction:row;flex-wrap:wrap;gap:12px 16px;align-items:center;padding:4px 0}
+body.design-v20 .footer .footer-download .btn{background:#115eaa;color:#fff!important;min-height:44px;font-size:14px}
+body.design-v20 .footer .footer-download .btn:hover{background:#0e4e8f}
+body.design-v20 .footer .footer-download span{margin:0;font-size:13px}
+body.design-v20 .footer .footer-solutions{display:block;margin-top:20px;padding-top:20px;border-top:1px solid #32485e}
+body.design-v20 .footer .footer-solutions-links{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px 16px;margin-top:7px}
+body.design-v20 .footer .footer-bottom{border-top:1px solid #32485e;margin-top:20px;padding-top:14px;gap:8px 16px;flex-wrap:wrap}
+body.design-v20 .footer .footer-bottom span{font-size:13px;line-height:1.5}
+@media(max-width:900px){body.design-v20 .footer .footer-grid,body.design-v20 .footer .footer-solutions-links{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){body.design-v20 .footer .footer-grid>div:not(.footer-brand) a:not(.btn),body.design-v20 .footer .footer-solutions-links a{min-height:44px}}
+@media(max-width:540px){body.design-v20 .footer .footer-grid,body.design-v20 .footer .footer-solutions-links{grid-template-columns:1fr}body.design-v20 .footer .footer-grid{gap:12px}}
