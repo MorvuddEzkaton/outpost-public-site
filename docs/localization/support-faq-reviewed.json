@@ -101,7 +101,7 @@
       ],
       "en": [
         "Can I use several PRROs or sole proprietorships?",
-        "The architecture supports multiple PRROs and business entities. The specific cash-register arrangement and routing rules are configured for the shop."
+        "Multiple PRROs for multiple Ukrainian sole proprietorships (FOPs) are still being tested. This workflow is not part of the current public release. Check the release notes before planning a rollout across several FOPs."
       ]
     },
     {
