@@ -97,11 +97,11 @@
     {
       "uk": [
         "Чи можна працювати з кількома ПРРО / ФОП?",
-        "Архітектура OutPOSt розрахована на роботу з кількома ПРРО та різними суб’єктами господарювання. Конкретну схему кас і правил маршрутизації налаштовуємо під магазин."
+        "Сценарій із кількома ПРРО для кількох ФОП ще тестується й не входить до поточної публічної версії. Перед запровадженням такого сценарію перевірте історію версій."
       ],
       "en": [
         "Can I use several PRROs or sole proprietorships?",
-        "The architecture supports multiple PRROs and business entities. The specific cash-register arrangement and routing rules are configured for the shop."
+        "Multiple PRROs for multiple Ukrainian sole proprietorships (FOPs) are still being tested. This workflow is not part of the current public release. Check the release notes before planning a rollout across several FOPs."
       ]
     },
     {
