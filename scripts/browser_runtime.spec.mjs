@@ -1965,7 +1965,7 @@ test("English Lite language links, download and responsive layout work without J
       expect(res?.status()).toBe(200);
       await expect(page.locator("html")).toHaveAttribute("lang", "en");
       await expect(page.getByRole("heading", { level: 1 })).toHaveText("Free POS and inventory software for small shops");
-      const download = page.getByRole("link", { name: "Download OutPOSt Lite for Windows", exact: true });
+      const download = page.getByRole("link", { name: "Download OutPOSt Lite for Windows (UA)", exact: true });
       await expect(download).toBeVisible();
       await expect(download).toHaveAttribute("href", "/download#lite-download");
       await expect(page.locator('link[rel="alternate"][hreflang="uk"]')).toHaveAttribute("href", "https://outpost.com.ua/bezkoshtovna-programa-dlya-magazynu");
