@@ -38,6 +38,8 @@ PURCHASING_UK = ORIGIN + "/avtomatyzatsiya-zakupivel-i-skladu"
 PURCHASING_EN = ORIGIN + "/en/purchasing"
 INTERFACE_UK = ORIGIN + "/interfeis"
 INTERFACE_EN = ORIGIN + "/en/interface"
+FORECAST_UK = ORIGIN + "/prognozuvannia-zapasu"
+FORECAST_EN = ORIGIN + "/en/stock-forecast"
 LOCALE_PAIRS = (
     {"uk": LITE_UK, "en": LITE_EN},
     {"uk": HOME_UK, "en": HOME_EN},
@@ -50,6 +52,7 @@ LOCALE_PAIRS = (
     {"uk": ORIGIN + "/rezervna-kasa", "en": ORIGIN + "/en/reserve-checkout"},
     {"uk": PURCHASING_UK, "en": PURCHASING_EN},
     {"uk": INTERFACE_UK, "en": INTERFACE_EN},
+    {"uk": FORECAST_UK, "en": FORECAST_EN},
 )
 OG_LOCALES = {"uk": "uk_UA", "en": "en_US"}
 
@@ -1120,7 +1123,16 @@ def test_locale_contract() -> None:
     verify(reserve_en, reserve, ["en"], offline_pair, False)
     verify(reserve_en, reserve - {reserve_uk}, ["en"], reserve_pair, False)
     verify(reserve_en, reserve, ["uk"], reserve_pair, False)
-    print("  locale contract: 82 synthetic cases passed")
+    forecast = reserve | {FORECAST_UK, FORECAST_EN}
+    forecast_pair = sorted([("uk", FORECAST_UK), ("en", FORECAST_EN)])
+    verify(FORECAST_UK, reserve | {FORECAST_UK}, ["uk"], [], True)
+    verify(FORECAST_EN, reserve | {FORECAST_UK}, ["en"], [], False)
+    verify(FORECAST_UK, forecast, ["uk"], forecast_pair, True)
+    verify(FORECAST_EN, forecast, ["en"], forecast_pair, True)
+    verify(FORECAST_EN, forecast, ["en"], purchasing_pair, False)
+    verify(FORECAST_EN, forecast - {FORECAST_UK}, ["en"], forecast_pair, False)
+    verify(FORECAST_EN, forecast, ["uk"], forecast_pair, False)
+    print("  locale contract: 89 synthetic cases passed")
     for url, urls, expected in (
         (LITE_EN, active, HOME_UK),
         (LITE_EN, both, HOME_EN),
