@@ -167,11 +167,11 @@
     {
       "uk": [
         "Бухгалтерія вже готова?",
-        "OutPOSt Бухгалтерія 1.0.10 доступна для Windows як попередній випуск: Windows RC, регресійні перевірки, перевірки інсталятора та відновлення бази — PASS. Файл поки не має Authenticode-підпису; потрібна контрольна перевірка на робочому ПК."
+        "OutPOSt Бухгалтерія доступна для Windows як окремий попередній випуск: Windows RC, регресійні перевірки, перевірки інсталятора та відновлення бази — PASS. Файл поки не має Authenticode-підпису; потрібна контрольна перевірка на робочому ПК. Актуальна версія: https://outpost.com.ua/download"
       ],
       "en": [
         "Is OutPOSt Accounting ready?",
-        "OutPOSt Accounting 1.0.10 is available for Windows as a separate pre-release with successful Windows RC, regression, installer and database recovery checks. The installer is not Authenticode-signed; acceptance on the target PC is separate."
+        "OutPOSt Accounting is available for Windows as a separate pre-release with successful Windows RC, regression, installer and database recovery checks. The installer is not Authenticode-signed; acceptance on the target PC is separate. Current version: https://outpost.com.ua/en/download"
       ]
     },
     {
@@ -377,11 +377,11 @@
     {
       "uk": [
         "Чи можна оформляти закупівлі для кількох магазинів і складів?",
-        "Так. В OutPOSt 0.26.12 та Бухгалтерії 1.0.10 можна створювати закупівлі з одного робочого місця, вибираючи підключений магазин і доступний склад. Через Кабінет директора теж доступний сценарій віддалених закупівель. Для кожного магазину й ПК потрібні відповідні дозволи та окреме підключення."
+        "Так. В актуальних OutPOSt і Бухгалтерії можна створювати закупівлі з одного робочого місця, вибираючи підключений магазин і доступний склад. Через Кабінет директора теж доступний сценарій віддалених закупівель. Для кожного магазину й ПК потрібні відповідні дозволи та окреме підключення."
       ],
       "en": [
         "Can I prepare purchases for multiple shops and warehouses?",
-        "Yes. OutPOSt 0.26.12 and Accounting 1.0.10 allow purchases from one workspace, selecting a connected store and available warehouse. The Director workspace also supports a remote purchasing workflow. Each shop and PC requires its own connection and appropriate permissions."
+        "Yes. Current OutPOSt and Accounting allow purchases from one workspace, selecting a connected store and available warehouse. The Director workspace also supports a remote purchasing workflow. Each shop and PC requires its own connection and appropriate permissions."
       ]
     },
     {
@@ -407,31 +407,31 @@
     {
       "uk": [
         "Чи можна змінювати ціни товарів через Бухгалтерію?",
-        "Так, у версіях 0.26.12 і 1.0.10, за наявності інтернет-з’єднання та окремого права редагування товарів. У картці товару можна переглянути автора, час і джерело останньої зміни. Після початкової синхронізації пошук товарів працює і без інтернету."
+        "Так, у сумісних актуальних версіях, за наявності інтернет-з’єднання та окремого права редагування товарів. У картці товару можна переглянути автора, час і джерело останньої зміни. Після початкової синхронізації пошук товарів працює і без інтернету."
       ],
       "en": [
         "Can I edit retail prices through Accounting?",
-        "Yes, in versions 0.26.12 and 1.0.10 with an internet connection and separate permission to edit products. The product card shows the author, time and source of the latest change. After the initial synchronization, product search also works offline."
+        "Yes, in compatible current versions with an internet connection and separate permission to edit products. The product card shows the author, time and source of the latest change. After the initial synchronization, product search also works offline."
       ]
     },
     {
       "uk": [
         "Що таке Hybrid80 і чи доступний він зараз?",
-        "Hybrid80 — розумний прогноз запасів за історією продажів і наявністю товару. Він враховуватиме попит за 28 і 100 днів та його коливання. Функція в розробці, у публічній версії 0.26.12 ще відсутня. Докладніше: https://outpost.com.ua/prognozuvannia-zapasu"
+        "Hybrid80 — розумний прогноз запасів за історією продажів і наявністю товару. Він враховуватиме попит за 28 і 100 днів та його коливання. Функція в розробці й ще недоступна в поточній публічній версії. Докладніше: https://outpost.com.ua/prognozuvannia-zapasu"
       ],
       "en": [
         "What is Hybrid80 and is it available now?",
-        "Hybrid80 is a planned intelligent stock forecast based on sales history and product availability. It will consider 28- and 100-day demand and variability. It is in development and is not included in public release 0.26.12. Learn more: https://outpost.com.ua/en/stock-forecast"
+        "Hybrid80 is a planned intelligent stock forecast based on sales history and product availability. It will consider 28- and 100-day demand and variability. It is in development and not yet available in the current public release. Learn more: https://outpost.com.ua/en/stock-forecast"
       ]
     },
     {
       "uk": [
         "Чи можна повернутися до попередньої версії OutPOSt?",
-        "У 0.26.12 Центр оновлень може повернути сумісну попередню версію, якщо її пакет збережено. Перший перехід із 0.26.4 може не мати автоматичного відкату. Відкат програми не відновлює базу; перед оновленням збережіть перевірену резервну копію."
+        "Центр оновлень може повернути сумісну попередню версію, якщо її пакет збережено. Під час першого переходу зі старої збірки автоматичний відкат може бути недоступним. Відкат програми не відновлює базу; перед оновленням збережіть перевірену резервну копію. Деталі: https://outpost.com.ua/download"
       ],
       "en": [
         "Can I return to an earlier version of OutPOSt?",
-        "In 0.26.12, the Update Center can restore a compatible previous version if its package is saved. Automatic rollback may be unavailable on a first upgrade from 0.26.4. Rolling back the application does not restore the database; keep a verified backup before updating."
+        "The Update Center can restore a compatible previous version if its package is saved. Automatic rollback may be unavailable on a first upgrade from an older build. Rolling back the application does not restore the database; keep a verified backup before updating. Details: https://outpost.com.ua/en/download"
       ]
     }
   ]
