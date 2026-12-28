@@ -371,6 +371,15 @@
       "checksum_sha256": "289CEC25A9C962F8190FB07B03E9AF11055BDFAC2E36E3D18CECB1D5466019BA"
     },
     {
+      "product": "outpost",
+      "version": "0.26.12",
+      "installer": "OutPOSt-Setup-v0.26.12.exe",
+      "size_bytes": 18657823,
+      "sha256": "1B323E8A48113E321AA1C8296B93A5C2A9F1D835E0A3EB3F4A077CC17789D6D1",
+      "checksum": "OutPOSt-Setup-v0.26.12.sha256.txt",
+      "checksum_sha256": "0703FD5A682853BC567DD3C38031763BC4CC4B0DE76F0C661059E66459403A0F"
+    },
+    {
       "product": "accounting",
       "version": "1.0.10",
       "installer": "OutPOSt-Accounting-Setup-v1.0.10.exe",
