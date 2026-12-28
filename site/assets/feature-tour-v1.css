@@ -234,3 +234,8 @@ min-height:290px;height:290px;padding:18px 17px 23px
 .feature-tour.single-shot-slider .live-shot-prev,
 .feature-tour.single-shot-slider .live-shot-next {width:37px;height:49px;border-radius:9px}
 }
+
+/* Release information links on dark feature and stock-forecast sections. */
+.dense-section.dark .dense-head a.release-note-link,.scenario-cta p a.release-note-link{color:#d1eaff;text-decoration:underline;text-underline-offset:3px}
+.dense-section.dark .dense-head a.release-note-link:hover,.scenario-cta p a.release-note-link:hover{color:#fff}
+.dense-section.dark .dense-head a.release-note-link:focus-visible,.scenario-cta p a.release-note-link:focus-visible{outline:2px solid #d1eaff;outline-offset:3px}

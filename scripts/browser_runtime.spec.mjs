@@ -2060,7 +2060,9 @@ for (const width of [320, 390, 1440]) {
       expect(res?.status()).toBe(200);
       await expect(page.locator("html")).toHaveAttribute("lang", "en");
       await expect(page.getByRole("heading", { level: 1 })).toHaveText("OutPOSt support and troubleshooting");
-      await expect(page.locator(".lite-faq details")).toHaveCount(37);
+      await expect(page.locator(".lite-faq details")).toHaveCount(43);
+      await expect(page.locator("#accounting-faq details").filter({hasText:"Can I prepare purchases for multiple shops and warehouses?"})).toHaveCount(1);
+      await expect(page.locator("#updates-faq details").filter({hasText:"What is Hybrid80 and is it available now?"})).toHaveCount(1);
       await expect(page.getByRole("link", { name: "Email support", exact: true })).toHaveAttribute("href", "mailto:roman@outpost.com.ua");
       const fiscal = page.locator("details").filter({ hasText: "What if the fiscal result is uncertain?" });
       const summary = fiscal.locator("summary");
@@ -2396,5 +2398,32 @@ for (const width of [320,390,1440]) {
       await expect(page).toHaveURL(origin+"/demo");
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content",/noindex/);
     } finally { await context.close(); }
+  });
+}
+
+
+for (const width of [320,390,1440]) {
+  test(`Hybrid80 factual development status and reciprocal languages at ${width}px`, async ({browser})=>{
+    const context=await browser.newContext({viewport:{width,height:900},javaScriptEnabled:false});
+    try {
+      const page=await context.newPage();
+      for(const [route,lang,phrase,target] of [
+        ["/prognozuvannia-zapasu","uk","Поточний публічний OutPOSt 0.26.12 ще не містить Hybrid80","/en/stock-forecast"],
+        ["/en/stock-forecast","en","The public OutPOSt 0.26.12 installer does not include Hybrid80","/prognozuvannia-zapasu"]
+      ]){
+        const response=await page.goto(origin+route,{waitUntil:"domcontentloaded"});
+        expect(response?.status()).toBe(200);
+        await expect(page.locator("html")).toHaveAttribute("lang",lang);
+        await expect(page.locator("main .scenario-hero")).toContainText(phrase);
+        await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href","https://outpost.com.ua"+route);
+        await expect(page.locator('header [data-site-language="'+(lang==="uk"?"en":"uk")+'"]')).toHaveAttribute("href",target);
+        await expect(page.locator("#faq details")).toHaveCount(5);
+        expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+      }
+      await page.goto(origin+"/en");
+      await expect(page.locator("#multi-store-purchasing")).toContainText("stock changes only after posting");
+      await page.goto(origin+"/");
+      await expect(page.locator("#multi-store-purchasing")).toContainText("залишки змінюються лише після проведення");
+    } finally {await context.close();}
   });
 }

@@ -2665,7 +2665,7 @@ test("English homepage uses Ukrainian production design components and responsiv
 
 test("English pages share the Ukrainian navigation and footer, with real download and feature components", async ({browser})=>{
   test.setTimeout(120000);
-  const routes=["/en","/en/lite","/en/download","/en/support","/en/features","/en/license","/en/interface","/en/inventory","/en/purchasing","/en/offline"];
+  const routes=["/en","/en/lite","/en/download","/en/support","/en/features","/en/license","/en/interface","/en/inventory","/en/purchasing","/en/offline","/en/stock-forecast"];
   for(const width of [390,1440]){
     const context=await browser.newContext({viewport:{width,height:900}});
     try{
@@ -2960,7 +2960,7 @@ for(const width of [390,1440]){
       await expect(modules).toContainText("not a production excise integration");
       const accounting=page.locator("section[aria-labelledby='accounting']");
       await expect(accounting.locator(".fact-strip>div")).toHaveCount(4);
-      await expect(accounting.locator(".fact-strip strong")).toHaveText(["Accounting v1.0.2","No separate license","Windows RC PASS","OutPOSt → Connector"]);
+      await expect(accounting.locator(".fact-strip strong")).toHaveText(["Accounting v1.0.10","No separate license","Windows RC PASS","OutPOSt → Connector"]);
       for(const label of await accounting.locator(".fact-strip strong").all()) await expect(label).toHaveCSS("color","rgb(23, 40, 60)");
       await expect(accounting.locator(".maturity-anchor")).toContainText("Windows RC 406/406 passed");
       await expect(accounting).toContainText("pre-release");
@@ -3064,7 +3064,9 @@ test("English director gallery and support help reuse real originals and native 
       await expect(page).toHaveURL(/\/assets\/screenshots\/02422\/director-payroll\/01-ohliad-dyrektora\.webp$/);
       await page.goto(origin+"/en/support");
       await expect(page.locator(".support-layout .support-group")).toHaveCount(10);
-      await expect(page.locator(".lite-faq details")).toHaveCount(37);
+      await expect(page.locator(".lite-faq details")).toHaveCount(43);
+      await expect(page.locator("#accounting-faq details").filter({hasText:"Can I prepare purchases for multiple shops and warehouses?"})).toHaveCount(1);
+      await expect(page.locator("#updates-faq details").filter({hasText:"What is Hybrid80 and is it available now?"})).toHaveCount(1);
       const summary=page.locator("#license-faq summary").first();
       await expect(summary.locator(".disclosure-chevron")).toBeVisible();
       if(width===1440) await expect(summary.locator(".english-expand")).toBeVisible();
@@ -3417,6 +3419,8 @@ for(const width of [320,390,1440]){
       await expect(entry).toBeVisible();
       await entry.press("Enter");
       await expect(page).toHaveURL(origin+"/navchannia");
+      await page.waitForLoadState("load");
+      await expect(page.locator(".learning-layout")).toHaveCSS("display","grid");
       await expect(page.getByRole("heading",{level:1,name:"Навчання OutPOSt"})).toBeVisible();
       await expect(page.locator("ol.learning-map li")).toHaveCount(16);
       expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
