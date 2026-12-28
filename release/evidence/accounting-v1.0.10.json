@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "kind": "owner-reviewed-windows-release",
+  "product": "accounting",
+  "version": "1.0.10",
+  "installer": "OutPOSt-Accounting-Setup-v1.0.10.exe",
+  "size_bytes": 4468308,
+  "sha256": "1C205279A438A08F8BA7285D14E3B7FFBEDEB39E98FC574A035326D2C7E7348B",
+  "payload_manifest_sha256": "BC32768C9375F755DA84E06B530268BE20685D491306A6EC6817507AB3DA3A1B",
+  "release_report_sha256": "38C63F6F22A12156FFEA2960747A139772268C9D4749BFD5778AA73196F783C6",
+  "windows_report_sha256": "B47879DDF84EBBECCCB905C06A14B2AFCDD14DE286E8A2C2EDEF1464B40166EB",
+  "windows_acceptance": "PASS",
+  "runtime": "net48",
+  "architecture": "x86",
+  "app_authenticode": "NotSigned",
+  "setup_authenticode": "NotSigned",
+  "published_date": "2026-12-28",
+  "approved_for_publication": true
+}
