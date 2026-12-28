@@ -13,6 +13,7 @@
     "/offline-programa-dlya-magazynu": "/en/offline",
     "/rezervna-kasa": "/en/reserve-checkout",
     "/avtomatyzatsiya-zakupivel-i-skladu": "/en/purchasing",
+    "/prognozuvannia-zapasu": "/en/stock-forecast",
     "/interfeis": "/en/interface",
     "/polityka-konfidentsiinosti-lite": "/en/lite-privacy"
   });
