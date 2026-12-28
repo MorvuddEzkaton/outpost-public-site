@@ -2665,7 +2665,7 @@ test("English homepage uses Ukrainian production design components and responsiv
 
 test("English pages share the Ukrainian navigation and footer, with real download and feature components", async ({browser})=>{
   test.setTimeout(120000);
-  const routes=["/en","/en/lite","/en/download","/en/support","/en/features","/en/license","/en/interface","/en/inventory","/en/purchasing","/en/offline"];
+  const routes=["/en","/en/lite","/en/download","/en/support","/en/features","/en/license","/en/interface","/en/inventory","/en/purchasing","/en/offline","/en/stock-forecast"];
   for(const width of [390,1440]){
     const context=await browser.newContext({viewport:{width,height:900}});
     try{
@@ -3064,7 +3064,9 @@ test("English director gallery and support help reuse real originals and native 
       await expect(page).toHaveURL(/\/assets\/screenshots\/02422\/director-payroll\/01-ohliad-dyrektora\.webp$/);
       await page.goto(origin+"/en/support");
       await expect(page.locator(".support-layout .support-group")).toHaveCount(10);
-      await expect(page.locator(".lite-faq details")).toHaveCount(37);
+      await expect(page.locator(".lite-faq details")).toHaveCount(43);
+      await expect(page.locator("#accounting-faq details").filter({hasText:"Can I prepare purchases for multiple shops and warehouses?"})).toHaveCount(1);
+      await expect(page.locator("#updates-faq details").filter({hasText:"What is Hybrid80 and is it available now?"})).toHaveCount(1);
       const summary=page.locator("#license-faq summary").first();
       await expect(summary.locator(".disclosure-chevron")).toBeVisible();
       if(width===1440) await expect(summary.locator(".english-expand")).toBeVisible();
