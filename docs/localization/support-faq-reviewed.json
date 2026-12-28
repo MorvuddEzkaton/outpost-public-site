@@ -167,11 +167,11 @@
     {
       "uk": [
         "Бухгалтерія вже готова?",
-        "OutPOSt Бухгалтерія доступна для Windows: Windows RC, регресійні перевірки, перевірки інсталятора та відновлення бази — PASS. Файл поки не має Authenticode-підпису, тому можливе попередження SmartScreen."
+        "OutPOSt Бухгалтерія 1.0.10 доступна для Windows як попередній випуск: Windows RC, регресійні перевірки, перевірки інсталятора та відновлення бази — PASS. Файл поки не має Authenticode-підпису; потрібна контрольна перевірка на робочому ПК."
       ],
       "en": [
         "Is OutPOSt Accounting ready?",
-        "A separate Windows Accounting pre-release is available with successful Windows RC, regression, installer and database recovery checks. The installer is not Authenticode-signed; SmartScreen may warn. Real PC and database acceptance is separate."
+        "OutPOSt Accounting 1.0.10 is available for Windows as a separate pre-release with successful Windows RC, regression, installer and database recovery checks. The installer is not Authenticode-signed; acceptance on the target PC is separate."
       ]
     },
     {
@@ -217,11 +217,11 @@
     {
       "uk": [
         "Кабінет директора і вебкабінет — це одне й те саме?",
-        "Ні. Локальний Кабінет директора працює всередині Windows-програми. Окремий вебкабінет і мережевий контур призначені для read-only перегляду агрегованого стану та не замінюють локальний директорський робочий простір."
+        "Ні. Локальний Кабінет директора працює всередині Windows-програми. Окремий вебкабінет показує агрегований стан у режимі читання; віддалені закупівлі — окремий сценарій із дозволами й підтвердженням касиром. Вони не замінюють локальний директорський робочий простір."
       ],
       "en": [
         "Are the local director workspace and web cabinet the same?",
-        "No. The local director workspace is part of the Windows application. The separate web cabinet and network workflow provide read-only aggregate viewing and do not replace it."
+        "No. The local director workspace is part of the Windows application. The separate web cabinet provides a read-only aggregate overview; remote purchasing is a separate permission-controlled workflow with cashier confirmation. Neither replaces the local workspace."
       ]
     },
     {
@@ -372,6 +372,66 @@
       "en": [
         "What if the fiscal result is uncertain?",
         "Do not retry the receipt or return blindly. Check the queue or recovery state and record the error. First determine whether the external fiscal service or hardware already created the document."
+      ]
+    },
+    {
+      "uk": [
+        "Чи можна оформляти закупівлі для кількох магазинів і складів?",
+        "Так. В OutPOSt 0.26.12 та Бухгалтерії 1.0.10 можна створювати закупівлі з одного робочого місця, вибираючи підключений магазин і доступний склад. Через Кабінет директора теж доступний сценарій віддалених закупівель. Для кожного магазину й ПК потрібні відповідні дозволи та окреме підключення."
+      ],
+      "en": [
+        "Can I prepare purchases for multiple shops and warehouses?",
+        "Yes. OutPOSt 0.26.12 and Accounting 1.0.10 allow purchases from one workspace, selecting a connected store and available warehouse. The Director workspace also supports a remote purchasing workflow. Each shop and PC requires its own connection and appropriate permissions."
+      ]
+    },
+    {
+      "uk": [
+        "Коли віддалена закупівля змінює залишки?",
+        "Після надсилання накладної касир бачить нову віддалену закупівлю. Можна відкрити її й перевірити або натиснути «Пізніше». Залишок змінюється лише після проведення на вибраному складі. Чернетка, надсилання або відкладення не оприбутковують товар."
+      ],
+      "en": [
+        "When does a remote purchase change stock?",
+        "After sending a purchase document, the cashier sees a new remote purchase. They can open and review it or choose Later. Stock changes only when the purchase is posted to the selected warehouse. A draft, submission or postponement does not receive stock."
+      ]
+    },
+    {
+      "uk": [
+        "Як підключити магазин до Бухгалтерії?",
+        "У OutPOSt дозвольте віддалені сесії закупівель та надайте працівнику відповідні права. У Кабінеті директора відкрийте «Закупівлі → Доступ працівників», натисніть «Підключити Бухгалтерію». У Бухгалтерії виберіть «Зв’язок з OutPOSt → Закупівлі → Додати магазин» і вставте одноразове посилання протягом 15 хвилин. Інструкція: https://outpost.com.ua/buhgalteriya#remote-purchases"
+      ],
+      "en": [
+        "How do I connect a store to Accounting?",
+        "Enable remote purchasing sessions in OutPOSt and grant the employee the relevant rights. In the Director workspace, open Purchasing → Employee access and choose Connect Accounting. In Accounting, select OutPOSt connection → Purchasing → Add store and paste the one-time link within 15 minutes. Guide (UA): https://outpost.com.ua/buhgalteriya#remote-purchases"
+      ]
+    },
+    {
+      "uk": [
+        "Чи можна змінювати ціни товарів через Бухгалтерію?",
+        "Так, у версіях 0.26.12 і 1.0.10, за наявності інтернет-з’єднання та окремого права редагування товарів. У картці товару можна переглянути автора, час і джерело останньої зміни. Після початкової синхронізації пошук товарів працює і без інтернету."
+      ],
+      "en": [
+        "Can I edit retail prices through Accounting?",
+        "Yes, in versions 0.26.12 and 1.0.10 with an internet connection and separate permission to edit products. The product card shows the author, time and source of the latest change. After the initial synchronization, product search also works offline."
+      ]
+    },
+    {
+      "uk": [
+        "Що таке Hybrid80 і чи доступний він зараз?",
+        "Hybrid80 — розумний прогноз запасів за історією продажів і наявністю товару. Він враховуватиме попит за 28 і 100 днів та його коливання. Функція в розробці, у публічній версії 0.26.12 ще відсутня. Докладніше: https://outpost.com.ua/prognozuvannia-zapasu"
+      ],
+      "en": [
+        "What is Hybrid80 and is it available now?",
+        "Hybrid80 is a planned intelligent stock forecast based on sales history and product availability. It will consider 28- and 100-day demand and variability. It is in development and is not included in public release 0.26.12. Learn more: https://outpost.com.ua/en/stock-forecast"
+      ]
+    },
+    {
+      "uk": [
+        "Чи можна повернутися до попередньої версії OutPOSt?",
+        "У 0.26.12 Центр оновлень може повернути сумісну попередню версію, якщо її пакет збережено. Перший перехід із 0.26.4 може не мати автоматичного відкату. Відкат програми не відновлює базу; перед оновленням збережіть перевірену резервну копію."
+      ],
+      "en": [
+        "Can I return to an earlier version of OutPOSt?",
+        "In 0.26.12, the Update Center can restore a compatible previous version if its package is saved. Automatic rollback may be unavailable on a first upgrade from 0.26.4. Rolling back the application does not restore the database; keep a verified backup before updating."
       ]
     }
   ]
