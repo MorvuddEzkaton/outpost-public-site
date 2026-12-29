@@ -417,11 +417,21 @@
     {
       "uk": [
         "Що таке Hybrid80 і чи доступний він зараз?",
-        "Hybrid80 — розумний прогноз запасів за історією продажів і наявністю товару. Він враховує попит за 28 і 100 днів та його коливання. У Retail відкрийте «Скоро закінчиться» на головній сторінці й виберіть склад. Докладніше: https://outpost.com.ua/prognozuvannia-zapasu"
+        "Hybrid80 — розумний прогноз запасів за історією продажів і наявністю товару. Він враховує попит за 28 і 100 днів та його коливання. У Retail 0.26.13 відкрийте «Скоро закінчиться» на головній сторінці й виберіть склад. Докладніше: https://outpost.com.ua/prognozuvannia-zapasu"
       ],
       "en": [
         "What is Hybrid80 and is it available now?",
-        "Hybrid80 is a stock forecast based on sales history and product availability. It considers 28- and 100-day demand and variability. Open the low-stock report on the Retail home screen and choose a warehouse. Learn more: https://outpost.com.ua/en/stock-forecast"
+        "Hybrid80 is a stock forecast based on sales history and product availability. It considers 28- and 100-day demand and variability. In Retail 0.26.13, open the low-stock report on the home screen and choose a warehouse. Learn more: https://outpost.com.ua/en/stock-forecast"
+      ]
+    },
+    {
+      "uk": [
+        "Чи підтримує OutPOSt торгові ваги і як їх підключити?",
+        "У Retail 0.26.13 головний адміністратор може ввімкнути підключення в «Налаштування → Торгівля → Торгові ваги». Підготовлено профілі CAS DC1, ВТД-РС, ВТА, AXIS LonG, безперервної передачі через COM та USB-клавіатури. Протокол CAS PDN/NCI ще не реалізовано. Підключення типово вимкнене; протоколи перевірено на імітованих даних, а фізичне обладнання потрібно перевірити перед реальними продажами."
+      ],
+      "en": [
+        "Does OutPOSt support retail scales, and how do I connect them?",
+        "In Retail 0.26.13, the primary administrator can enable scale integration in the trade settings (Ukrainian UI: Налаштування → Торгівля → Торгові ваги). Profiles are available for CAS DC1, VTD-RS, VTA, AXIS LonG, continuous COM output and USB keyboard input. The CAS PDN/NCI protocol is not implemented yet. Integration is off by default; protocols have been tested with simulated data, and physical hardware must be checked before real sales."
       ]
     },
     {
