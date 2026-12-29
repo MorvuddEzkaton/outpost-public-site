@@ -1,15 +1,15 @@
 {
-  "version": "1.0.10",
+  "version": "1.0.11",
   "status": "Pre-release",
-  "installer": "OutPOSt-Accounting-Setup-v1.0.10.exe",
-  "checksum": "OutPOSt-Accounting-Setup-v1.0.10.sha256.txt",
-  "size_bytes": 4468308,
-  "sha256": "1C205279A438A08F8BA7285D14E3B7FFBEDEB39E98FC574A035326D2C7E7348B",
+  "installer": "OutPOSt-Accounting-Setup-v1.0.11.exe",
+  "checksum": "OutPOSt-Accounting-Setup-v1.0.11.sha256.txt",
+  "size_bytes": 4469368,
+  "sha256": "434ADD067007641BA2E91F7D226282512C54C2114A2D3A9FAB5D05AF63BCACAA",
   "display_size_mb": "4,5",
   "platform": "Windows 10/11",
   "runtime": ".NET Framework 4.8",
   "architecture": "x86",
   "windows_rc_acceptance": "PASS",
   "authenticode_signed": false,
-  "published_date": "2026-12-28"
+  "published_date": "2026-12-29"
 }

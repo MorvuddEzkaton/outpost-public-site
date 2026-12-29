@@ -2403,13 +2403,13 @@ for (const width of [320,390,1440]) {
 
 
 for (const width of [320,390,1440]) {
-  test(`Hybrid80 factual development status and reciprocal languages at ${width}px`, async ({browser})=>{
+  test(`Hybrid80 release availability and report navigation and reciprocal languages at ${width}px`, async ({browser})=>{
     const context=await browser.newContext({viewport:{width,height:900},javaScriptEnabled:false});
     try {
       const page=await context.newPage();
       for(const [route,lang,phrase,target] of [
-        ["/prognozuvannia-zapasu","uk","Поточний публічний OutPOSt 0.26.12 ще не містить Hybrid80","/en/stock-forecast"],
-        ["/en/stock-forecast","en","The public OutPOSt 0.26.12 installer does not include Hybrid80","/prognozuvannia-zapasu"]
+        ["/prognozuvannia-zapasu","uk","У Retail 0.26.13 натисніть «Скоро закінчиться» на головній сторінці й виберіть склад.","/en/stock-forecast"],
+        ["/en/stock-forecast","en","In Retail 0.26.13, open the low-stock report on the home screen and select a warehouse.","/prognozuvannia-zapasu"]
       ]){
         const response=await page.goto(origin+route,{waitUntil:"domcontentloaded"});
         expect(response?.status()).toBe(200);

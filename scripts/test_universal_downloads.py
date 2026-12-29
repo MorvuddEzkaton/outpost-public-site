@@ -32,6 +32,15 @@ class UniversalDownloadTests(unittest.TestCase):
     def test_accounting_stays_independent(self):
         render_universal_downloads(self.root,'0.25.2')
         self.assertIn('<section data-download-product="accounting"><a href="/downloads/OutPOSt-Accounting-Setup-v1.0.2.exe">Accounting unchanged</a></section>',(self.root/'site/download.html').read_text())
+    def test_recovery_links_do_not_point_to_the_downloader(self):
+        page=self.root/'site/download.html'
+        recovery='<a data-full-recovery="" href="/downloads/OutPOSt-Setup-v0.25.2.exe">Setup</a><a data-full-recovery="" href="/downloads/OutPOSt-Setup-v0.25.2.sha256.txt">SHA</a>'
+        page.write_text(page.read_text(encoding='utf-8')+recovery,encoding='utf-8')
+        for _ in range(2):
+            render_universal_downloads(self.root,'0.25.2')
+            html=page.read_text(encoding='utf-8')
+            self.assertIn(recovery,html)
+            self.assertEqual(html.count('href="/setup/OutPOSt-Setup.exe"'),1)
     def test_repeated_release_render_is_idempotent(self):
         render_universal_downloads(self.root,'0.25.2');before=(self.root/'site/download.html').read_bytes()
         render_universal_downloads(self.root,'0.25.2');self.assertEqual(before,(self.root/'site/download.html').read_bytes())
