@@ -169,7 +169,7 @@ def resource_payload(
             continue
         resources.add(resource)
         if not resource.is_file():
-            errors.append(f"{page_path}: missing local resource {resource.relative_to(root)}")
+            errors.append(f"{page_path}: missing local resource {resource.relative_to(root).as_posix()}")
             continue
 
         size = resource.stat().st_size
@@ -177,7 +177,7 @@ def resource_payload(
         limit, kind = limit_for(resource)
         if limit is not None and size > limit:
             errors.append(
-                f"{page_path}: {kind} {resource.relative_to(root)} is {human(size)}, exceeds {human(limit)}"
+                f"{page_path}: {kind} {resource.relative_to(root).as_posix()} is {human(size)}, exceeds {human(limit)}"
             )
         previous = largest_by_kind.get(kind)
         if previous is None or size > previous[0]:
@@ -187,7 +187,7 @@ def resource_payload(
             try:
                 queue.extend(css_dependencies(resource, root))
             except UnicodeDecodeError:
-                errors.append(f"{page_path}: CSS is not UTF-8: {resource.relative_to(root)}")
+                errors.append(f"{page_path}: CSS is not UTF-8: {resource.relative_to(root).as_posix()}")
     return payload
 
 

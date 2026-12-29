@@ -2991,7 +2991,7 @@ for(const width of [390,1440]){
       await expect(modules).toContainText("not a production excise integration");
       const accounting=page.locator("section[aria-labelledby='accounting']");
       await expect(accounting.locator(".fact-strip>div")).toHaveCount(4);
-      await expect(accounting.locator(".fact-strip strong")).toHaveText(["Accounting v1.0.10","No separate license","Windows RC PASS","OutPOSt → Connector"]);
+      await expect(accounting.locator(".fact-strip strong")).toHaveText(["Accounting v1.0.11","No separate license","Windows RC PASS","OutPOSt → Connector"]);
       for(const label of await accounting.locator(".fact-strip strong").all()) await expect(label).toHaveCSS("color","rgb(23, 40, 60)");
       await expect(accounting.locator(".maturity-anchor")).toContainText("Windows RC 406/406 passed");
       await expect(accounting).toContainText("pre-release");

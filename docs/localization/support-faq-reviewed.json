@@ -417,11 +417,11 @@
     {
       "uk": [
         "Що таке Hybrid80 і чи доступний він зараз?",
-        "Hybrid80 — розумний прогноз запасів за історією продажів і наявністю товару. Він враховуватиме попит за 28 і 100 днів та його коливання. Функція в розробці й ще недоступна в поточній публічній версії. Докладніше: https://outpost.com.ua/prognozuvannia-zapasu"
+        "Hybrid80 — розумний прогноз запасів за історією продажів і наявністю товару. Він враховує попит за 28 і 100 днів та його коливання. У Retail відкрийте «Скоро закінчиться» на головній сторінці й виберіть склад. Докладніше: https://outpost.com.ua/prognozuvannia-zapasu"
       ],
       "en": [
         "What is Hybrid80 and is it available now?",
-        "Hybrid80 is a planned intelligent stock forecast based on sales history and product availability. It will consider 28- and 100-day demand and variability. It is in development and not yet available in the current public release. Learn more: https://outpost.com.ua/en/stock-forecast"
+        "Hybrid80 is a stock forecast based on sales history and product availability. It considers 28- and 100-day demand and variability. Open the low-stock report on the Retail home screen and choose a warehouse. Learn more: https://outpost.com.ua/en/stock-forecast"
       ]
     },
     {

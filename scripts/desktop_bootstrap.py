@@ -31,6 +31,10 @@ def render_universal_downloads(root,version):
             text=re.sub(r'(<code\b[^>]*id="setup-hash"[^>]*>)\s*[A-Fa-f0-9]{64}\s*(</code>)',lambda m:m[1]+bootstrap['sha256']+m[2],text)
             text=text.replace('Get-FileHash .\\'+exe,'Get-FileHash .\\OutPOSt-Setup.exe')
         if source.name=='download.html':
+            # Recovery links must always retrieve the actual installer and its own checksum.
+            for target, suffix in ((BOOTSTRAP_URL, '.exe'), (CHECKSUM_URL, '.sha256.txt')):
+                text=text.replace('data-full-recovery="" href="'+target+'"',
+                                  'data-full-recovery="" href="/downloads/'+exe.removesuffix('.exe')+suffix+'"')
             # The visible checksum belongs to the file actually downloaded. Full
             # package integrity is still visible in the separate technical facts.
             text=text.replace(full_hash,bootstrap['sha256'])
