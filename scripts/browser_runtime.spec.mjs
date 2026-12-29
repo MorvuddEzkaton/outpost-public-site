@@ -2060,9 +2060,10 @@ for (const width of [320, 390, 1440]) {
       expect(res?.status()).toBe(200);
       await expect(page.locator("html")).toHaveAttribute("lang", "en");
       await expect(page.getByRole("heading", { level: 1 })).toHaveText("OutPOSt support and troubleshooting");
-      await expect(page.locator(".lite-faq details")).toHaveCount(43);
+      await expect(page.locator(".lite-faq details")).toHaveCount(44);
       await expect(page.locator("#accounting-faq details").filter({hasText:"Can I prepare purchases for multiple shops and warehouses?"})).toHaveCount(1);
       await expect(page.locator("#updates-faq details").filter({hasText:"What is Hybrid80 and is it available now?"})).toHaveCount(1);
+      await expect(page.locator("#updates-faq details").filter({hasText:"Does OutPOSt support retail scales, and how do I connect them?"})).toHaveCount(1);
       await expect(page.getByRole("link", { name: "Email support", exact: true })).toHaveAttribute("href", "mailto:roman@outpost.com.ua");
       const fiscal = page.locator("details").filter({ hasText: "What if the fiscal result is uncertain?" });
       const summary = fiscal.locator("summary");
