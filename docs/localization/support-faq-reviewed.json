@@ -426,6 +426,16 @@
     },
     {
       "uk": [
+        "Чи підтримує OutPOSt торгові ваги і як їх підключити?",
+        "В актуальній повній версії Retail головний адміністратор може ввімкнути підключення в «Налаштування → Торгівля → Торгові ваги». Підготовлено профілі CAS DC1, ВТД-РС, ВТА, AXIS LonG, безперервної передачі через COM та USB-клавіатури. Протокол CAS PDN/NCI ще не реалізовано. Підключення типово вимкнене; протоколи перевірено на імітованих даних, а фізичне обладнання потрібно перевірити перед реальними продажами."
+      ],
+      "en": [
+        "Does OutPOSt support retail scales, and how do I connect them?",
+        "In the current full Retail edition, the primary administrator can enable scale integration in the trade settings (Ukrainian UI: Налаштування → Торгівля → Торгові ваги). Profiles are available for CAS DC1, VTD-RS, VTA, AXIS LonG, continuous COM output and USB keyboard input. The CAS PDN/NCI protocol is not implemented yet. Integration is off by default; protocols have been tested with simulated data, and physical hardware must be checked before real sales."
+      ]
+    },
+    {
+      "uk": [
         "Чи можна повернутися до попередньої версії OutPOSt?",
         "Центр оновлень може повернути сумісну попередню версію, якщо її пакет збережено. Під час першого переходу зі старої збірки автоматичний відкат може бути недоступним. Відкат програми не відновлює базу; перед оновленням збережіть перевірену резервну копію. Деталі: https://outpost.com.ua/download"
       ],
