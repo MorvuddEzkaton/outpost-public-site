@@ -862,10 +862,13 @@ test("FOP page presents director and payroll as management features", async ({pa
   }
 });
 
-test("Multi-store purchasing links share the primary button style at desktop and mobile widths", async ({page}) => {
+test("Multi-store purchasing links share the primary button style at desktop and mobile widths", async ({browser}) => {
   for (const width of [320,390,1440]) {
-    await page.setViewportSize({width,height:900});
     for (const [route,links] of [["/",["/buhgalteriya#remote-purchases","/avtomatyzatsiya-zakupivel-i-skladu","/support#accounting-faq"]],["/en",["/buhgalteriya#remote-purchases","/en/purchasing","/en/support#accounting-faq"]]]) {
+      // Fresh visitor for each locale: the site deliberately remembers English in localStorage.
+      const context=await browser.newContext({viewport:{width,height:900},locale:route==="/"?"uk-UA":"en-GB"});
+      try {
+      const page=await context.newPage();
       await page.goto(origin+route,{waitUntil:"load"});
       const actions=page.locator("#multi-store-purchasing .scenario-actions");
       const buttons=actions.locator("a.btn.btn-primary");
@@ -885,6 +888,7 @@ test("Multi-store purchasing links share the primary button style at desktop and
         expect(b.radius).toBe(bounds[0].radius);
         for(const prev of bounds.slice(0,i)) expect(b.left>=prev.right-1||b.top>=prev.bottom-1).toBe(true);
       }
+      } finally { await context.close(); }
     }
   }
 });
