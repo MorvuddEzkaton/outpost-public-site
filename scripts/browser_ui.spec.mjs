@@ -2955,7 +2955,7 @@ for(const width of [390,1440]){
       await expect(sales.locator(".dense-card")).toHaveCount(4);
       await expect(sales.locator(".dense-card .micro")).toHaveText(["WORKSPACE","PAYMENT","CONTROL","RETURNS"]);
       await expect(sales.locator(".dense-card li")).toHaveCount(11);
-      await expect(sales.locator("#retail-scales")).toContainText("Retail scales (Retail 0.26.13)");
+      await expect(sales.locator("#retail-scales")).toContainText("Retail scales (Retail 0.26.14)");
       await expect(sales.locator(".deep-dive details")).toHaveCount(2);
       for(let i=0;i<2;i++){
         const details=sales.locator("details").nth(i), summary=details.locator("summary");

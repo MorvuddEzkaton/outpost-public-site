@@ -2409,13 +2409,16 @@ for (const width of [320,390,1440]) {
     try {
       const page=await context.newPage();
       for(const [route,lang,phrase,target] of [
-        ["/prognozuvannia-zapasu","uk","У Retail 0.26.13 натисніть «Скоро закінчиться» на головній сторінці й виберіть склад.","/en/stock-forecast"],
-        ["/en/stock-forecast","en","In Retail 0.26.13, open the low-stock report on the home screen and select a warehouse.","/prognozuvannia-zapasu"]
+        ["/prognozuvannia-zapasu","uk","У Retail 0.26.14 натисніть «Скоро закінчиться» на головній сторінці й виберіть склад.","/en/stock-forecast"],
+        ["/en/stock-forecast","en","In Retail 0.26.14, open the low-stock report on the home screen and select a warehouse.","/prognozuvannia-zapasu"]
       ]){
         const response=await page.goto(origin+route,{waitUntil:"domcontentloaded"});
         expect(response?.status()).toBe(200);
         await expect(page.locator("html")).toHaveAttribute("lang",lang);
         await expect(page.locator("main .scenario-hero")).toContainText(phrase);
+        await expect(page.locator("main .scenario-hero")).toContainText(lang==="uk"
+          ? "На головній сторінці кабінету директора розгорніть «Скоро закінчиться» та виберіть магазин і склад."
+          : "On the Director portal home page, expand the low-stock panel and choose a store and warehouse.");
         await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href","https://outpost.com.ua"+route);
         await expect(page.locator('header [data-site-language="'+(lang==="uk"?"en":"uk")+'"]')).toHaveAttribute("href",target);
         await expect(page.locator("#faq details")).toHaveCount(5);
